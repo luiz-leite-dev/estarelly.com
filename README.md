@@ -21,6 +21,22 @@ Rode o ESLint com as regras Core Web Vitals do Next.js:
 npm run lint
 ```
 
+## Formatação
+
+Formate os arquivos compatíveis com Prettier:
+
+```sh
+npm run format
+```
+
+Confira se os arquivos já estão formatados:
+
+```sh
+npm run format:check
+```
+
+```
+
 ## Estrutura
 
 - `app/page.js`: página inicial e conteúdo semântico.
@@ -32,3 +48,4 @@ npm run lint
 ## Nota sobre a reconstrução
 
 A moeda utiliza o PNG original da marca nas duas faces para preservar fielmente o lettering. Os cartões de coleção são placeholders gráficos e os canais de contato aguardam os endereços oficiais.
+```

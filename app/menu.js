@@ -15,7 +15,8 @@ export default function Menu() {
         aria-label={open ? 'Fechar menu' : 'Abrir menu'}
         onClick={() => setOpen(!open)}
       >
-        <i /><i />
+        <i />
+        <i />
       </button>
       <nav
         id="site-nav"
@@ -23,7 +24,10 @@ export default function Menu() {
         aria-label="Navegação principal"
         onClick={() => setOpen(false)}
       >
-        <a href="#universo">O universo</a><a href="#colecoes">Coleções</a><a href="#atelier">O atelier</a><a href="#contato">Contato</a>
+        <a href="#universo">O universo</a>
+        <a href="#colecoes">Coleções</a>
+        <a href="#atelier">O atelier</a>
+        <a href="#contato">Contato</a>
       </nav>
     </>
   )
