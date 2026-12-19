@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Menu from './menu'
 
 export default function Home() {
@@ -19,8 +20,8 @@ export default function Home() {
           </div>
           <div className="coin-stage" aria-label="Logo Estarelly em medalhão tridimensional giratório">
             <div className="coin">
-              <div className="coin-face coin-front"><img src="/references/estarelly-logo.png" alt="Estarelly" /></div>
-              <div className="coin-face coin-back"><img src="/references/estarelly-logo.png" alt="" /></div>
+              <div className="coin-face coin-front"><Image src="/references/estarelly-logo.png" alt="Estarelly" width={872} height={872} /></div>
+              <div className="coin-face coin-back"><Image src="/references/estarelly-logo.png" alt="" width={872} height={872} /></div>
             </div>
             <span className="orbit orbit-one" aria-hidden="true" /><span className="orbit orbit-two" aria-hidden="true" />
             <span className="coin-caption">Est. in imagination <b>✧</b> Made to be remembered</span>
