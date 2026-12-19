@@ -4,7 +4,7 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 
 ## Fase 0 — Fundação
 
-- [ ] Migrar o projeto para TypeScript (`tsconfig`, arquivos `.tsx`) mantendo a landing page idêntica.
+- [x] Migrar o projeto para TypeScript (`tsconfig`, arquivos `.tsx`) mantendo a landing page idêntica.
   - Critério: `npm run typecheck` e `npm run build` passam; visual inalterado.
 - [ ] Adicionar Tailwind CSS e shadcn/ui sem quebrar `globals.css` e a identidade visual atual.
 - [ ] Criar scripts `lint`, `typecheck`, `test`, `e2e` e configurar ESLint, Vitest e Playwright.
