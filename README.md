@@ -15,10 +15,11 @@ Depois acesse `http://localhost:3000`.
 
 ## Verificar o código
 
-Rode o ESLint com as regras Core Web Vitals do Next.js:
+Rode o ESLint com as regras Core Web Vitals do Next.js e a checagem de tipos:
 
 ```sh
 npm run lint
+npm run typecheck
 ```
 
 ## Formatação
@@ -45,16 +46,12 @@ O hook de pre-commit executa ESLint e Prettier nos arquivos staged compatíveis.
 
 ## Estrutura
 
-- `app/page.js`: página inicial e conteúdo semântico.
-- `app/layout.js`: layout raiz e metadados.
+- `app/page.tsx`: página inicial e conteúdo semântico.
+- `app/layout.tsx`: layout raiz e metadados.
 - `app/globals.css`: identidade visual, responsividade, movimento 3D e redução de movimento.
-- `app/menu.js`: menu móvel interativo.
+- `app/menu.tsx`: menu móvel interativo.
 - `public/references/estarelly-logo.png`: logo original usada nas duas faces do medalhão.
 
 ## Nota sobre a reconstrução
 
 A moeda utiliza o PNG original da marca nas duas faces para preservar fielmente o lettering. Os cartões de coleção são placeholders gráficos e os canais de contato aguardam os endereços oficiais.
-
-```
-
-```
