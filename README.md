@@ -52,6 +52,17 @@ Os componentes gerados ficam em `components/ui/`. A função `cn` também está 
 
 Rode `npm test` para gerar o build de produção, iniciar o servidor em uma porta livre e verificar que `/` retorna 200 e uma rota inexistente retorna 404. O servidor é encerrado ao final do teste.
 
+## Testes ponta a ponta
+
+Instale o Chromium do Playwright uma vez por ambiente e rode a suite e2e:
+
+```sh
+npx playwright install chromium
+npm run e2e
+```
+
+O Playwright inicia o servidor Next.js durante a suite e o encerra ao terminar. Os testes ficam em `tests/e2e/`.
+
 ## Validação ao criar commits
 
 O hook de pre-commit executa ESLint e Prettier nos arquivos staged compatíveis. Correções automáticas são incluídas no commit.
