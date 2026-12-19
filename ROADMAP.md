@@ -9,7 +9,7 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 - [x] Adicionar Tailwind CSS e shadcn/ui sem quebrar `globals.css` e a identidade visual atual.
 - [x] Criar scripts `lint`, `typecheck`, `test`, `e2e` e configurar ESLint, Vitest e Playwright.
 - [x] Criar workflow do GitHub Actions rodando lint, typecheck, test e build em todo PR.
-- [ ] Criar `.devcontainer/devcontainer.json` (Node LTS, Playwright e agente de terminal) para o Codespaces.
+- [x] Criar `.devcontainer/devcontainer.json` (Node LTS, Playwright e agente de terminal) para o Codespaces.
 - [ ] Criar `.env.example` e `docs/adr/0001-stack.md`.
 
 ## Fase 1 — Banco e catálogo

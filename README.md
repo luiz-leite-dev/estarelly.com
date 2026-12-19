@@ -13,6 +13,10 @@ npm run dev
 
 Depois acesse `http://localhost:3000`.
 
+## Codespaces
+
+Abra o repositório em um Codespace e selecione **Reopen in Container**. A configuração instala Node.js 24 LTS, as dependências do projeto, o Chromium do Playwright e o Codex CLI. Para usar o agente no terminal, execute `codex` e entre na sua conta quando solicitado.
+
 ## Verificar o código
 
 Rode o ESLint com as regras Core Web Vitals do Next.js e a checagem de tipos:
@@ -61,7 +65,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-O Playwright inicia o servidor Next.js durante a suite e o encerra ao terminar. Os testes ficam em `tests/e2e/`.
+O Playwright inicia o servidor Next.js durante a suite e o encerra ao terminar. Os testes ficam em `tests/e2e/`. Se a porta 3000 já estiver ocupada, use `PLAYWRIGHT_PORT=3100 npm run e2e`.
 
 ## Validação ao criar commits
 
