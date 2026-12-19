@@ -35,7 +35,9 @@ Confira se os arquivos já estão formatados:
 npm run format:check
 ```
 
-```
+## Validação ao criar commits
+
+O hook de pre-commit executa ESLint e Prettier nos arquivos staged compatíveis. Correções automáticas são incluídas no commit.
 
 ## Estrutura
 
@@ -48,4 +50,7 @@ npm run format:check
 ## Nota sobre a reconstrução
 
 A moeda utiliza o PNG original da marca nas duas faces para preservar fielmente o lettering. Os cartões de coleção são placeholders gráficos e os canais de contato aguardam os endereços oficiais.
+
+```
+
 ```
