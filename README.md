@@ -36,6 +36,18 @@ Confira se os arquivos já estão formatados:
 npm run format:check
 ```
 
+## Estilos e componentes
+
+Tailwind CSS v4 está integrado ao PostCSS. O Preflight fica desativado para preservar a base de `app/globals.css`; os estilos HTML globais ficam na camada `base`, e os tokens semânticos do shadcn/ui usam as cores da marca. O alias `@/*` aponta para a raiz do projeto.
+
+Adicione componentes shadcn/ui com o CLI, por exemplo:
+
+```sh
+npx shadcn@latest add button
+```
+
+Os componentes gerados ficam em `components/ui/`. A função `cn` também está reexportada em `src/lib/utils.ts`; dependências específicas são adicionadas pelo CLI ao gerar cada componente.
+
 ## Testar a home de produção
 
 Rode `npm test` para gerar o build de produção, iniciar o servidor em uma porta livre e verificar que `/` retorna 200 e uma rota inexistente retorna 404. O servidor é encerrado ao final do teste.
