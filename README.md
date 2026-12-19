@@ -13,6 +13,20 @@ npm run dev
 
 Depois acesse `http://localhost:3000`.
 
+## Formatação
+
+Formate os arquivos compatíveis com Prettier:
+
+```sh
+npm run format
+```
+
+Confira se os arquivos já estão formatados:
+
+```sh
+npm run format:check
+```
+
 ## Estrutura
 
 - `app/page.js`: página inicial e conteúdo semântico.
