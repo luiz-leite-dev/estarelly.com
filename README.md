@@ -13,6 +13,12 @@ npm run dev
 
 Depois acesse `http://localhost:3000`.
 
+## Configuração local
+
+Copie `.env.example` para `.env.local` e configure `DATABASE_URL` quando for
+trabalhar nas tarefas que usam PostgreSQL. O arquivo `.env.local` é ignorado
+pelo Git; nunca compartilhe credenciais reais.
+
 ## Codespaces
 
 Abra o repositório em um Codespace e selecione **Reopen in Container**. A configuração instala Node.js 24 LTS, as dependências do projeto, o Chromium do Playwright e o Codex CLI. Para usar o agente no terminal, execute `codex` e entre na sua conta quando solicitado.

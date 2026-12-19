@@ -8,3 +8,5 @@ next-env.d.ts
 out/
 *.log
 .DS_Store
+.env*
+!.env.example
