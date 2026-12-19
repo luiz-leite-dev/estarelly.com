@@ -35,6 +35,10 @@ Confira se os arquivos já estão formatados:
 npm run format:check
 ```
 
+## Testar a home de produção
+
+Rode `npm test` para gerar o build de produção, iniciar o servidor em uma porta livre e verificar que `/` retorna 200 e uma rota inexistente retorna 404. O servidor é encerrado ao final do teste.
+
 ## Validação ao criar commits
 
 O hook de pre-commit executa ESLint e Prettier nos arquivos staged compatíveis. Correções automáticas são incluídas no commit.

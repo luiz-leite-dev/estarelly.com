@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.vitest/
 out/
 *.log
 .DS_Store
