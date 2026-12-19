@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -15,6 +16,8 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
     "prettier": "3.10.3"
   }
 }

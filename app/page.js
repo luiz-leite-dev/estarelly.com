@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Menu from './menu'
 
 export default function Home() {
@@ -37,10 +38,15 @@ export default function Home() {
           >
             <div className="coin">
               <div className="coin-face coin-front">
-                <img src="/references/estarelly-logo.png" alt="Estarelly" />
+                <Image
+                  src="/references/estarelly-logo.png"
+                  alt="Estarelly"
+                  width={872}
+                  height={872}
+                />
               </div>
               <div className="coin-face coin-back">
-                <img src="/references/estarelly-logo.png" alt="" />
+                <Image src="/references/estarelly-logo.png" alt="" width={872} height={872} />
               </div>
             </div>
             <span className="orbit orbit-one" aria-hidden="true" />

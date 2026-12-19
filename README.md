@@ -13,6 +13,14 @@ npm run dev
 
 Depois acesse `http://localhost:3000`.
 
+## Verificar o código
+
+Rode o ESLint com as regras Core Web Vitals do Next.js:
+
+```sh
+npm run lint
+```
+
 ## Formatação
 
 Formate os arquivos compatíveis com Prettier:
@@ -27,6 +35,8 @@ Confira se os arquivos já estão formatados:
 npm run format:check
 ```
 
+```
+
 ## Estrutura
 
 - `app/page.js`: página inicial e conteúdo semântico.
@@ -38,3 +48,4 @@ npm run format:check
 ## Nota sobre a reconstrução
 
 A moeda utiliza o PNG original da marca nas duas faces para preservar fielmente o lettering. Os cartões de coleção são placeholders gráficos e os canais de contato aguardam os endereços oficiais.
+```
