@@ -13,6 +13,14 @@ npm run dev
 
 Depois acesse `http://localhost:3000`.
 
+## Verificar o código
+
+Rode o ESLint com as regras Core Web Vitals do Next.js:
+
+```sh
+npm run lint
+```
+
 ## Estrutura
 
 - `app/page.js`: página inicial e conteúdo semântico.
