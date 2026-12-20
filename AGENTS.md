@@ -30,7 +30,7 @@ Se um script ainda não existir, criá-lo faz parte do roadmap.
 
 - Front e back: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui; animações com Framer Motion, respeitando `prefers-reduced-motion`.
 - Validação: Zod em toda entrada de API e formulário.
-- Banco: PostgreSQL (Neon, plano gratuito em preview e produção; Postgres em container no Codespace) com Drizzle ORM e migrações versionadas.
+- Banco: PostgreSQL com Drizzle ORM e migrações versionadas. Em desenvolvimento, Postgres em container no Codespace; o Neon (plano gratuito) é usado somente em preview e produção.
 - Driver: `pg` (node-postgres) em TCP em todos os ambientes, concentrado em `src/db/client.ts` (ADR 0006). Não use `neon-http`: ele não suporta transações interativas.
 - Autenticação: Better Auth ou Auth.js, com perfis `ADMIN` e `CUSTOMER`.
 - Testes: Vitest (unidade e integração) e Playwright (ponta a ponta).
@@ -40,10 +40,10 @@ Se um script ainda não existir, criá-lo faz parte do roadmap.
 
 ## Ambientes e segredos
 
-- Local: Postgres em container no Codespace. Segredos do Codespaces são só para este ambiente.
+- Local: Postgres em container no Codespace, configurado por `.env.local`. O Codespace não recebe nenhuma credencial do Neon nem de produção.
 - Preview: um branch do Neon por PR, criado a partir de `staging` (dados fictícios) pelo GitHub Actions e apagado ao fechar o PR. Nunca crie branches de preview a partir da produção.
 - Produção: branch principal do Neon. O agente nunca recebe credenciais de produção.
-- O app usa `DATABASE_URL` (pooled). Migrações e seed usam `DATABASE_URL_UNPOOLED` (direct).
+- O app usa `DATABASE_URL` (pooled no Neon). Migrações e seed usam `DATABASE_URL_UNPOOLED` (direct no Neon); no ambiente local, as duas apontam para o Postgres local.
 - Migrações em produção são um passo manual, aprovado por humano, após o merge na `main`.
 - Seeds e scripts destrutivos devem recusar rodar quando detectarem ambiente de produção.
 - Se uma variável de ambiente necessária não existir, pare e registre em `docs/perguntas.md`; não invente valores.
@@ -54,6 +54,7 @@ Se um script ainda não existir, criá-lo faz parte do roadmap.
 - Mantenha a experiência responsiva em telas pequenas e grandes.
 - Respeite acessibilidade: navegação por teclado, links de salto, rótulos acessíveis e movimento reduzido.
 - Mantenha o idioma do documento em português brasileiro, salvo decisão explícita de internacionalização.
+- Escreva toda a documentação e os comentários em português com a acentuação correta, em arquivos UTF-8 (README, ADRs, roadmap, PRs e `.env.example`). Nunca remova acentos para "evitar problemas de codificação".
 - Preserve a semântica e a coerência dos destinos de navegação ao editar seções e links internos.
 - Não apresente como fatos dados de produtos, práticas do atelier, imagens ou contatos que não tenham sido fornecidos ou confirmados pela marca.
 - Trate textos, imagens e canais marcados como provisórios como pendentes de confirmação; remova os avisos só quando o conteúdo definitivo existir.

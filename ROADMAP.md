@@ -16,11 +16,11 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 
 Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospedagem.md`.
 
-- [ ] (manual) Criar o projeto no Neon, os branches `dev` e `staging`, e registrar `DATABASE_URL` (pooled) e `DATABASE_URL_UNPOOLED` (direct) como segredos do Codespaces, se usar o Neon no dia a dia.
-- [ ] Banco local: adicionar Postgres ao ambiente do Codespace (Docker Compose ou serviço do devcontainer) e `src/db/client.ts` usando `pg` com Drizzle.
+- [ ] Banco local: adicionar Postgres ao ambiente do Codespace (Docker Compose ou serviço do devcontainer), configurar `.env.local` para ele e criar `src/db/client.ts` usando `pg` com Drizzle.
   - Critério: `npm run test` e `npm run build` passam com o Postgres local; nenhuma credencial real em arquivos.
 - [ ] Configurar Drizzle com `drizzle.config.ts` lendo `DATABASE_URL_UNPOOLED`, primeira migração versionada e seed de desenvolvimento que recusa rodar em produção.
   - Critério: migração e seed aplicam do zero no Postgres local e podem ser repetidos; teste de integração cobre a conexão.
+- [ ] (manual) Criar o projeto no Neon com o branch principal (produção) e o branch `staging`, este antes de a produção ter dados reais. Guardar a chave de API e o ID do projeto como segredos do GitHub Actions. Nenhuma credencial do Neon vai para o Codespace.
 - [ ] (manual) Criar conta na Cloudflare e token de API, guardado como segredo do GitHub Actions.
 - [ ] Deploy de teste na Cloudflare: uma página e uma consulta ao banco via Hyperdrive e `pg`, usando o adaptador OpenNext (ou vinext, se documentado em ADR).
   - Critério: página responde em produção de teste lendo do Neon; se falhar, registrar o resultado em ADR e acionar o plano B do ADR 0007.
