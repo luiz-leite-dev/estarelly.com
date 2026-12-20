@@ -1,34 +1,31 @@
-# ADR 0007 - Ambientes e hospedagem
-
-## Status
-
-Aceita
+# ADR 0007: Ambientes e hospedagem
 
 ## Contexto
 
-O projeto precisa ser barato, ter producao sem hibernacao e permitir que agentes de IA desenvolvam e testem sem risco para dados reais. A Vercel Hobby nao permite uso comercial, portanto nao serve para a loja em producao.
+O projeto precisa ser barato, ter produção sem hibernação e permitir que agentes de IA desenvolvam e testem sem risco para dados reais. A Vercel Hobby não permite uso comercial, portanto não serve para a loja em produção.
 
-## Decisao
+## Decisão
 
-Tres ambientes:
+Três ambientes, com o Neon usado somente em preview e produção:
 
-| Ambiente | Aplicacao                                              | Banco                                                         | Segredos                               |
-| -------- | ------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------- |
-| Local    | Codespace                                              | Postgres em container                                         | Segredos do Codespaces (somente local) |
-| Preview  | Deploy de preview por PR                               | Branch do Neon criado a partir de `staging` (dados ficticios) | Segredos do GitHub Actions             |
-| Producao | Cloudflare Workers (adaptador OpenNext) com Hyperdrive | Branch principal do Neon                                      | Segredos do provedor e do CI de deploy |
+| Ambiente | Aplicação | Banco | Segredos |
+|---|---|---|---|
+| Local | Codespace | Postgres em container, sem Neon | `.env.local` com URL do Postgres local; nenhuma credencial do Neon |
+| Preview | Deploy de preview por PR | Branch efêmero do Neon, criado a partir do branch `staging` | Chave de API e ID do projeto Neon nos segredos do GitHub Actions |
+| Produção | Cloudflare Workers (adaptador OpenNext) com Hyperdrive | Branch principal do Neon | Strings de conexão no provedor de hospedagem e no CI de deploy |
 
 Regras:
 
-- Branches de preview nunca derivam da producao, para nao copiar dados pessoais de clientes (LGPD).
-- Branches de preview sao apagados ao fechar o PR.
-- App usa a URL pooled (`DATABASE_URL`); migracoes e seed usam a URL direta (`DATABASE_URL_UNPOOLED`).
-- Migracoes em producao rodam em passo manual, aprovado por humano, apos o merge na `main`.
-- Credenciais de producao nunca ficam no Codespace.
-- Antes de qualquer funcionalidade de loja, fazer um deploy de teste (uma pagina e uma consulta ao banco) na Cloudflare.
+- O branch `staging` contém apenas dados fictícios do seed e é criado antes de a produção receber dados reais.
+- Branches de preview nunca derivam da produção, para não copiar dados pessoais de clientes (LGPD).
+- Branches de preview são apagados ao fechar o PR.
+- O app usa a URL pooled (`DATABASE_URL`); migrações e seed usam a URL direta (`DATABASE_URL_UNPOOLED`).
+- Migrações em produção rodam em passo manual, aprovado por humano, após o merge na `main`.
+- Credenciais do Neon e de produção nunca ficam no Codespace.
+- Antes de qualquer funcionalidade de loja, fazer um deploy de teste (uma página e uma consulta ao banco) na Cloudflare.
 
-## Consequencias
+## Consequências
 
-- Custo inicial proximo de zero, mas com limites do plano gratuito da Cloudflare (CPU curta por requisicao e limite diario de consultas no Hyperdrive); revisar antes do lancamento e considerar o plano pago.
-- O adaptador do Next.js para Workers (OpenNext ou vinext) e a parte menos madura da stack; o deploy de teste existe para reduzir esse risco.
-- Plano B de hospedagem: container Node (Render ou Railway pagos) com o mesmo codigo `pg`.
+- Custo inicial próximo de zero, mas com limites do plano gratuito da Cloudflare (CPU curta por requisição e limite diário de consultas no Hyperdrive); revisar antes do lançamento e considerar o plano pago.
+- O adaptador do Next.js para Workers (OpenNext ou vinext) é a parte menos madura da stack; o deploy de teste existe para reduzir esse risco.
+- Plano B de hospedagem: container Node (Render ou Railway pagos) com o mesmo código `pg`.
