@@ -8,11 +8,11 @@ O projeto precisa ser barato, ter produção sem hibernação e permitir que age
 
 Três ambientes, com o Neon usado somente em preview e produção:
 
-| Ambiente | Aplicação | Banco | Segredos |
-|---|---|---|---|
-| Local | Codespace | Postgres em container, sem Neon | `.env.local` com URL do Postgres local; nenhuma credencial do Neon |
-| Preview | Deploy de preview por PR | Branch efêmero do Neon, criado a partir do branch `staging` | Chave de API e ID do projeto Neon nos segredos do GitHub Actions |
-| Produção | Cloudflare Workers (adaptador OpenNext) com Hyperdrive | Branch principal do Neon | Strings de conexão no provedor de hospedagem e no CI de deploy |
+| Ambiente | Aplicação                                              | Banco                                                       | Segredos                                                           |
+| -------- | ------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| Local    | Codespace                                              | Postgres em container, sem Neon                             | `.env.local` com URL do Postgres local; nenhuma credencial do Neon |
+| Preview  | Deploy de preview por PR                               | Branch efêmero do Neon, criado a partir do branch `staging` | Chave de API e ID do projeto Neon nos segredos do GitHub Actions   |
+| Produção | Cloudflare Workers (adaptador OpenNext) com Hyperdrive | Branch principal do Neon                                    | Strings de conexão no provedor de hospedagem e no CI de deploy     |
 
 Regras:
 
