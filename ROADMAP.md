@@ -1,6 +1,6 @@
 # ROADMAP — Estarelly E-commerce
 
-Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Marque `[x]` apenas com a definição de pronto verde. Dados da marca que faltarem vão para `docs/perguntas.md`.
+Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Marque `[x]` apenas com a definição de pronto verde. Dados da marca que faltarem vão para `docs/perguntas.md`. Tarefas marcadas como (manual) são feitas pelo responsável humano; o agente apenas documenta o passo a passo.
 
 ## Fase 0 — Fundação
 
@@ -12,9 +12,21 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 - [x] Criar `.devcontainer/devcontainer.json` (Node LTS, Playwright e agente de terminal) para o Codespaces.
 - [x] Criar `.env.example` e `docs/adr/0001-stack.md`.
 
-## Fase 1 — Banco e catálogo
+## Fase 1 — Ambientes, banco e catálogo
 
-- [ ] Configurar Drizzle + PostgreSQL (Neon) com migrações e seed de desenvolvimento.
+Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospedagem.md`.
+
+- [ ] (manual) Criar o projeto no Neon, os branches `dev` e `staging`, e registrar `DATABASE_URL` (pooled) e `DATABASE_URL_UNPOOLED` (direct) como segredos do Codespaces, se usar o Neon no dia a dia.
+- [ ] Banco local: adicionar Postgres ao ambiente do Codespace (Docker Compose ou serviço do devcontainer) e `src/db/client.ts` usando `pg` com Drizzle.
+  - Critério: `npm run test` e `npm run build` passam com o Postgres local; nenhuma credencial real em arquivos.
+- [ ] Configurar Drizzle com `drizzle.config.ts` lendo `DATABASE_URL_UNPOOLED`, primeira migração versionada e seed de desenvolvimento que recusa rodar em produção.
+  - Critério: migração e seed aplicam do zero no Postgres local e podem ser repetidos; teste de integração cobre a conexão.
+- [ ] (manual) Criar conta na Cloudflare e token de API, guardado como segredo do GitHub Actions.
+- [ ] Deploy de teste na Cloudflare: uma página e uma consulta ao banco via Hyperdrive e `pg`, usando o adaptador OpenNext (ou vinext, se documentado em ADR).
+  - Critério: página responde em produção de teste lendo do Neon; se falhar, registrar o resultado em ADR e acionar o plano B do ADR 0007.
+- [ ] CI de preview: workflow que cria um branch do Neon a partir de `staging` por PR, aplica migração e seed na URL direta e apaga o branch ao fechar o PR.
+  - Critério: PR de teste cria e remove o branch sem deixar recursos órfãos.
+- [ ] (manual) Documentar e aprovar o passo de migração em produção após o merge na `main`, sem acesso do agente às credenciais de produção.
 - [ ] Modelar categorias, produtos, variações (tamanho, cor), imagens e estoque.
   - Critério: testes de integração cobrem criação, leitura e estoque nunca negativo.
 - [ ] Página de listagem com filtros, ordenação e busca.
@@ -38,6 +50,7 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 
 ## Fase 4 — Frete
 
+- [ ] (manual) Criar conta no Melhor Envio e token de sandbox.
 - [ ] Integrar cotação do Melhor Envio (sandbox) com CEP de origem configurável.
 - [ ] Exibir opções de frete, prazo e valor no carrinho e no checkout.
 - [ ] Guardar a cotação escolhida no pedido.
@@ -45,8 +58,9 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 
 ## Fase 5 — Pedidos e pagamentos
 
+- [ ] (manual) Criar conta no Mercado Pago com credenciais de teste e escolher o serviço de e-mail transacional.
 - [ ] Máquina de estados do pedido: criado, aguardando pagamento, pago, separado, enviado, entregue, cancelado.
-- [ ] Checkout (endereço, frete, pagamento) em poucos passos.
+- [ ] Checkout (endereço, frete, pagamento) em poucos passos, com transação atômica de estoque e pedido.
 - [ ] Pagamento por PIX (QR code e copia e cola) via Mercado Pago, com expiração.
 - [ ] Pagamento por cartão de crédito com componentes do Mercado Pago, sem tocar em dados do cartão.
 - [ ] Webhook de pagamento com validação de assinatura e idempotência.
@@ -72,8 +86,9 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 
 ## Fase 8 — Lançamento
 
-- [ ] Configurar hospedagem em Cloudflare e variáveis de ambiente (manual).
-- [ ] Trocar credenciais de sandbox por produção (manual) e fazer um pedido real de baixo valor.
+- [ ] (manual) Configurar variáveis de ambiente e domínio na Cloudflare.
+- [ ] (manual) Trocar credenciais de sandbox por produção e fazer um pedido real de baixo valor.
+- [ ] Rever limites do plano gratuito da Cloudflare (CPU por requisição e consultas diárias do Hyperdrive) e decidir pelo plano pago.
 - [ ] Monitoramento de erros (Sentry) e backup do banco.
 - [ ] Revisão humana de segurança em autenticação, pagamentos e permissões.
 
