@@ -6,12 +6,12 @@ Estarelly é uma marca de moda com o conceito “The Medieval Atelier”. Hoje o
 
 ## Como trabalhar (fluxo obrigatório)
 
-1. Leia `ROADMAP.md` e escolha a primeira tarefa não concluída da fase atual. Nunca pule fases.
+1. Leia `ROADMAP.md` e escolha a primeira tarefa não concluída da fase atual. Nunca pule fases. Tarefas marcadas como (manual) são do responsável humano: não as execute; documente o passo a passo e pare.
 2. Trabalhe em um branch por tarefa: `feat/<fase>-<tarefa>`. Nunca faça commit direto na `main`.
 3. Escreva primeiro os testes dos critérios de aceite, depois a implementação.
 4. Rode a definição de pronto (abaixo). Só marque `[x]` no roadmap com tudo verde.
 5. Abra um PR pequeno, com descrição do que mudou e como testar.
-6. Se uma decisão arquitetural for tomada, registre em `docs/adr/NNNN-titulo.md` (contexto, decisão, consequências).
+6. Se uma decisão arquitetural for tomada, registre em `docs/adr/NNNN-titulo.md` (contexto, decisão, consequências), continuando a numeração existente.
 7. Se algo estiver ambíguo ou depender de dado da marca, pare e registre a dúvida em `docs/perguntas.md`; não invente.
 
 ## Definição de pronto
@@ -24,18 +24,29 @@ Uma tarefa só está pronta quando, sem erros:
 - `npm run build`
 - `npm run e2e` (quando a tarefa afeta um fluxo de usuário)
 
-Se um script ainda não existir, criá-lo faz parte da Fase 0 do roadmap.
+Se um script ainda não existir, criá-lo faz parte do roadmap.
 
 ## Stack-alvo
 
 - Front e back: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui; animações com Framer Motion, respeitando `prefers-reduced-motion`.
 - Validação: Zod em toda entrada de API e formulário.
-- Banco: PostgreSQL (Neon, plano gratuito) com Drizzle ORM e migrações versionadas.
+- Banco: PostgreSQL (Neon, plano gratuito em preview e produção; Postgres em container no Codespace) com Drizzle ORM e migrações versionadas.
+- Driver: `pg` (node-postgres) em TCP em todos os ambientes, concentrado em `src/db/client.ts` (ADR 0006). Não use `neon-http`: ele não suporta transações interativas.
 - Autenticação: Better Auth ou Auth.js, com perfis `ADMIN` e `CUSTOMER`.
 - Testes: Vitest (unidade e integração) e Playwright (ponta a ponta).
 - Pagamentos: Mercado Pago (PIX e cartão). Frete: Melhor Envio.
-- Hospedagem: preferir Cloudflare; a Vercel Hobby não permite uso comercial, então serve apenas para prévias.
+- Hospedagem: Cloudflare Workers com Hyperdrive (ADR 0007). A Vercel Hobby não permite uso comercial, então serve apenas para prévias.
 - Antes de adicionar qualquer dependência fora desta lista, justifique em um ADR e verifique se o que já existe resolve.
+
+## Ambientes e segredos
+
+- Local: Postgres em container no Codespace. Segredos do Codespaces são só para este ambiente.
+- Preview: um branch do Neon por PR, criado a partir de `staging` (dados fictícios) pelo GitHub Actions e apagado ao fechar o PR. Nunca crie branches de preview a partir da produção.
+- Produção: branch principal do Neon. O agente nunca recebe credenciais de produção.
+- O app usa `DATABASE_URL` (pooled). Migrações e seed usam `DATABASE_URL_UNPOOLED` (direct).
+- Migrações em produção são um passo manual, aprovado por humano, após o merge na `main`.
+- Seeds e scripts destrutivos devem recusar rodar quando detectarem ambiente de produção.
+- Se uma variável de ambiente necessária não existir, pare e registre em `docs/perguntas.md`; não invente valores.
 
 ## Regras de marca e acessibilidade
 
