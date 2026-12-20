@@ -16,7 +16,7 @@ Regra: o agente executa uma tarefa por vez, na ordem, seguindo o `AGENTS.md`. Ma
 
 Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospedagem.md`.
 
-- [ ] Banco local: adicionar Postgres ao ambiente do Codespace (Docker Compose ou serviço do devcontainer), configurar `.env.local` para ele e criar `src/db/client.ts` usando `pg` com Drizzle.
+- [x] Banco local: adicionar Postgres ao ambiente do Codespace (Docker Compose ou serviço do devcontainer), configurar `.env.local` para ele e criar `src/db/client.ts` usando `pg` com Drizzle.
   - Critério: `npm run test` e `npm run build` passam com o Postgres local; nenhuma credencial real em arquivos.
 - [ ] Configurar Drizzle com `drizzle.config.ts` lendo `DATABASE_URL_UNPOOLED`, primeira migração versionada e seed de desenvolvimento que recusa rodar em produção.
   - Critério: migração e seed aplicam do zero no Postgres local e podem ser repetidos; teste de integração cobre a conexão.
