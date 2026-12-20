@@ -30,6 +30,8 @@ Uma tarefa só está pronta quando, sem erros:
 - `npm run build`
 - `npm run e2e` (quando a tarefa afeta um fluxo de usuário)
 
+Toda rota HTTP criada ou alterada deve ter um teste E2E que faça uma requisição ao servidor em execução e, quando a rota depender do banco, valide seu comportamento contra o banco de dados real do ambiente de teste. Não substitua essas dependências por mocks.
+
 Se um script ainda não existir, criá-lo faz parte do roadmap.
 
 ## Stack-alvo
