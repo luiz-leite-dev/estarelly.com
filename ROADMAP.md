@@ -18,7 +18,7 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 
 - [x] Banco local: adicionar Postgres ao ambiente do Codespace (Docker Compose ou serviço do devcontainer), configurar `.env.local` para ele e criar `src/db/client.ts` usando `pg` com Drizzle.
   - Critério: `npm run test` e `npm run build` passam com o Postgres local; nenhuma credencial real em arquivos.
-- [ ] Configurar Drizzle com `drizzle.config.ts` lendo `DATABASE_URL_UNPOOLED`, primeira migração versionada e seed de desenvolvimento que recusa rodar em produção.
+- [x] Configurar Drizzle com `drizzle.config.ts` lendo `DATABASE_URL_UNPOOLED`, primeira migração versionada e seed de desenvolvimento que recusa rodar em produção.
   - Critério: migração e seed aplicam do zero no Postgres local e podem ser repetidos; teste de integração cobre a conexão.
 - [ ] (manual) Criar o projeto no Neon com o branch principal (produção) e o branch `staging`, este antes de a produção ter dados reais. Guardar a chave de API e o ID do projeto como segredos do GitHub Actions. Nenhuma credencial do Neon vai para o Codespace.
 - [ ] (manual) Criar conta na Cloudflare e token de API, guardado como segredo do GitHub Actions.

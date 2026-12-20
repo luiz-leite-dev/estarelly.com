@@ -50,6 +50,23 @@ jobs:
   test:
     name: Vitest
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: estarelly
+          POSTGRES_USER: estarelly
+          POSTGRES_PASSWORD: estarelly_local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U estarelly -d estarelly"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://estarelly:estarelly_local@localhost:5432/estarelly
+      DATABASE_URL_UNPOOLED: postgres://estarelly:estarelly_local@localhost:5432/estarelly
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v7.0.1
@@ -62,6 +79,9 @@ jobs:
 
       - name: Instalar dependências
         run: npm ci
+
+      - name: Aplicar migrações
+        run: npm run db:migrate
 
       - name: Executar Vitest
         run: npm test

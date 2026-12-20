@@ -3,7 +3,6 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/estarelly.com",
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
   "forwardPorts": [3000, 5432],
   "portsAttributes": {
     "3000": {
