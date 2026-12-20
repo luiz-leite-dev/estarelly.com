@@ -23,6 +23,18 @@ test.describe('navegação móvel', () => {
     await navigation.getByRole('link', { name: 'Coleções' }).click()
 
     await expect(page).toHaveURL(/#colecoes$/)
+    await expect
+      .poll(() =>
+        page.locator('#colecoes').evaluate((section) => section.getBoundingClientRect().top),
+      )
+      .toBeLessThan(1)
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+
+    const backToTop = page.getByRole('link', { name: 'Voltar ao topo da página' })
+    await expect(backToTop).toBeVisible()
+    await backToTop.click()
+    await expect(page).toHaveURL(/#inicio$/)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(backToTop).toBeHidden()
   })
 })
