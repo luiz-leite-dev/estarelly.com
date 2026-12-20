@@ -1,9 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function Menu() {
   const [open, setOpen] = useState(false)
+  const [showBackToTop, setShowBackToTop] = useState(false)
+
+  useEffect(() => {
+    const updateVisibility = () => setShowBackToTop(window.scrollY > 400)
+
+    updateVisibility()
+    window.addEventListener('scroll', updateVisibility, { passive: true })
+    return () => window.removeEventListener('scroll', updateVisibility)
+  }, [])
 
   return (
     <>
@@ -29,6 +38,11 @@ export default function Menu() {
         <a href="#atelier">O atelier</a>
         <a href="#contato">Contato</a>
       </nav>
+      {showBackToTop && (
+        <a className="back-to-top" href="#inicio" aria-label="Voltar ao topo da página">
+          <span aria-hidden="true">↑</span>
+        </a>
+      )}
     </>
   )
 }
