@@ -12,11 +12,11 @@ O projeto precisa ser barato, ter producao sem hibernacao e permitir que agentes
 
 Tres ambientes:
 
-| Ambiente | Aplicacao | Banco | Segredos |
-|---|---|---|---|
-| Local | Codespace | Postgres em container | Segredos do Codespaces (somente local) |
-| Preview | Deploy de preview por PR | Branch do Neon criado a partir de `staging` (dados ficticios) | Segredos do GitHub Actions |
-| Producao | Cloudflare Workers (adaptador OpenNext) com Hyperdrive | Branch principal do Neon | Segredos do provedor e do CI de deploy |
+| Ambiente | Aplicacao                                              | Banco                                                         | Segredos                               |
+| -------- | ------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------- |
+| Local    | Codespace                                              | Postgres em container                                         | Segredos do Codespaces (somente local) |
+| Preview  | Deploy de preview por PR                               | Branch do Neon criado a partir de `staging` (dados ficticios) | Segredos do GitHub Actions             |
+| Producao | Cloudflare Workers (adaptador OpenNext) com Hyperdrive | Branch principal do Neon                                      | Segredos do provedor e do CI de deploy |
 
 Regras:
 
