@@ -22,11 +22,14 @@ test('o Dev Container usa o serviço Postgres e encaminha sua porta', () => {
   expect(config.forwardPorts).toContain(5432)
 })
 
-test('as URLs locais apontam para o serviço Postgres do Dev Container', () => {
-  const env = readFileSync(resolve(root, '.env.local'), 'utf8')
-  expect(env).toContain('DATABASE_URL=postgres://')
-  expect(env).toContain('DATABASE_URL_UNPOOLED=postgres://')
-  expect(env).toContain('@postgres:5432/')
+test('o template documenta as URLs e o arquivo local fica fora do Git', () => {
+  const envExample = readFileSync(resolve(root, '.env.example'), 'utf8')
+  const gitignore = readFileSync(resolve(root, '.gitignore'), 'utf8')
+
+  expect(envExample).toContain('DATABASE_URL=')
+  expect(envExample).toContain('DATABASE_URL_UNPOOLED=')
+  expect(gitignore).toContain('.env*')
+  expect(gitignore).toContain('!.env.example')
 })
 
 test('o cliente centraliza pg e Drizzle', () => {

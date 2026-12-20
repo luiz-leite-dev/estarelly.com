@@ -16,11 +16,11 @@ services:
       POSTGRES_USER: estarelly
       POSTGRES_PASSWORD: estarelly_local
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - estarelly-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U estarelly -d estarelly"]
+      test: ['CMD-SHELL', 'pg_isready -U estarelly -d estarelly']
       interval: 5s
       timeout: 5s
       retries: 10
