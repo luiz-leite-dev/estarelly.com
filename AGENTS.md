@@ -11,8 +11,14 @@ Estarelly é uma marca de moda com o conceito “The Medieval Atelier”. Hoje o
 3. Escreva primeiro os testes dos critérios de aceite, depois a implementação.
 4. Rode a definição de pronto (abaixo). Só marque `[x]` no roadmap com tudo verde.
 5. Abra um PR pequeno, com descrição do que mudou e como testar.
-6. Se uma decisão arquitetural for tomada, registre em `docs/adr/NNNN-titulo.md` (contexto, decisão, consequências), continuando a numeração existente.
-7. Se algo estiver ambíguo ou depender de dado da marca, pare e registre a dúvida em `docs/perguntas.md`; não invente.
+6. Após abrir ou atualizar o PR, verifique os checks do GitHub:
+   `gh pr checks --watch`. Se algum falhar, leia os logs
+   (`gh run view <run_id> --log`), corrija, faça push e verifique de novo.
+   Se `gh pr checks` retornar "no checks reported", confirme com
+   `gh pr view --json statusCheckRollup --jq '.statusCheckRollup | length'`
+   e aguarde o CI registrar os checks antes de concluir.
+7. Se uma decisão arquitetural for tomada, registre em `docs/adr/NNNN-titulo.md` (contexto, decisão, consequências), continuando a numeração existente.
+8. Se algo estiver ambíguo ou depender de dado da marca, pare e registre a dúvida em `docs/perguntas.md`; não invente.
 
 ## Definição de pronto
 
