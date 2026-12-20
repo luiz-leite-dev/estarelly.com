@@ -56,6 +56,12 @@ Se um script ainda não existir, criá-lo faz parte do roadmap.
 - Seeds e scripts destrutivos devem recusar rodar quando detectarem ambiente de produção.
 - Se uma variável de ambiente necessária não existir, pare e registre em `docs/perguntas.md`; não invente valores.
 
+## Navegadores
+
+- Para inspecionar, depurar ou conferir visualmente uma página, use o MCP `chrome-devtools`, que usa o Google Chrome instalado no sistema (`/usr/bin/google-chrome`, ADR 0008).
+- Testes de ponta a ponta usam o Chromium do Playwright, por meio de `npm run e2e`. Não troque o navegador do Playwright nem configure `channel: 'chrome'` sem um ADR.
+- Não baixe nem instale outros navegadores. Se o MCP `chrome-devtools` não estiver disponível, pare e avise o responsável em vez de usar o Playwright como substituto para inspeção.
+
 ## Regras de marca e acessibilidade
 
 - Preserve a identidade visual e o tom editorial da marca ao alterar conteúdo ou estilos.
