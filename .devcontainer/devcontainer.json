@@ -8,7 +8,7 @@
       "onAutoForward": "notify"
     }
   },
-  "postCreateCommand": "npm ci && npx playwright install --with-deps chromium && npm install --global @openai/codex",
+  "postCreateCommand": "npm ci && npx playwright install --with-deps chromium && npm install --global @openai/codex && bash .devcontainer/setup-browser.sh",
   "customizations": {
     "vscode": {
       "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
