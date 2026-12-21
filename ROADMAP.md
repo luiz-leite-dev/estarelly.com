@@ -20,12 +20,12 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
   - Critério: `npm run test` e `npm run build` passam com o Postgres local; nenhuma credencial real em arquivos.
 - [x] Configurar Drizzle com `drizzle.config.ts` lendo `DATABASE_URL_UNPOOLED`, primeira migração versionada e seed de desenvolvimento que recusa rodar em produção.
   - Critério: migração e seed aplicam do zero no Postgres local e podem ser repetidos; teste de integração cobre a conexão.
-- [ ] (manual) Criar o projeto no Neon com o branch principal (produção) e o branch `staging`, este antes de a produção ter dados reais. Guardar a chave de API e o ID do projeto como segredos do GitHub Actions. Nenhuma credencial do Neon vai para o Codespace.
+- [ ] (manual) Criar o projeto no Neon na região `aws-sa-east-1`, com o branch principal (produção) e o branch `staging`, este antes de a produção ter dados reais. Conectar o projeto à integração Neon–Vercel para Preview; configurar URLs pooled e direct também no ambiente de produção da Cloudflare e definir `APP_ENV=production` nesse ambiente. Nenhuma credencial do Neon vai para o Codespace.
 - [ ] (manual) Criar conta na Cloudflare e token de API, guardado como segredo do GitHub Actions.
 - [ ] Deploy de teste na Cloudflare: uma página e uma consulta ao banco via Hyperdrive e `pg`, usando o adaptador OpenNext (ou vinext, se documentado em ADR).
   - Critério: página responde em produção de teste lendo do Neon; se falhar, registrar o resultado em ADR e acionar o plano B do ADR 0007.
-- [ ] CI de preview: workflow que cria um branch do Neon a partir de `staging` por PR, aplica migração e seed na URL direta e apaga o branch ao fechar o PR.
-  - Critério: PR de teste cria e remove o branch sem deixar recursos órfãos.
+- [ ] Preview na Vercel com integração Neon–Vercel: a integração cria um branch do Neon a partir de `staging` por PR e remove-o ao fechar o PR; `vercel-build` aplica migração e seed na URL direta antes de compilar.
+  - Critério: PR de teste cria e remove o branch e o deploy executa migração, seed e build sem deixar recursos órfãos. Esta integração substitui o workflow de GitHub Actions para previews.
 - [ ] (manual) Documentar e aprovar o passo de migração em produção após o merge na `main`, sem acesso do agente às credenciais de produção.
 - [ ] Modelar categorias, produtos, variações (tamanho, cor), imagens e estoque.
   - Critério: testes de integração cobrem criação, leitura e estoque nunca negativo.

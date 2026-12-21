@@ -17,7 +17,7 @@ test('o seed recusa ambiente de produção antes de acessar o banco', () => {
   expect(() =>
     execFileSync('node', ['--env-file-if-exists=.env.local', 'scripts/seed.mjs'], {
       cwd: root,
-      env: { ...process.env, NODE_ENV: 'production' },
+      env: { ...process.env, APP_ENV: 'production' },
       stdio: 'pipe',
     }),
   ).toThrow()

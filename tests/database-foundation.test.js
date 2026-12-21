@@ -44,3 +44,20 @@ test('pg e Drizzle estão declarados como dependências de produção', () => {
   expect(pkg.dependencies.pg).toBeDefined()
   expect(pkg.dependencies['drizzle-orm']).toBeDefined()
 })
+
+test('o seed recusa APP_ENV de produção sem depender de NODE_ENV', () => {
+  const seed = readFileSync(resolve(root, 'scripts/seed.mjs'), 'utf8')
+
+  expect(seed).toContain("process.env.APP_ENV === 'production'")
+  expect(seed).not.toContain('process.env.NODE_ENV')
+})
+
+test('o build de preview Vercel migra e semeia antes do build', () => {
+  const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+  const build = readFileSync(resolve(root, 'scripts/vercel-build.mjs'), 'utf8')
+
+  expect(pkg.scripts['vercel-build']).toBe('node scripts/vercel-build.mjs')
+  expect(build).toContain("process.env.VERCEL_ENV === 'preview'")
+  expect(build.indexOf('db:migrate')).toBeLessThan(build.indexOf('db:seed'))
+  expect(build.indexOf('db:seed')).toBeLessThan(build.indexOf("'next', 'build'"))
+})

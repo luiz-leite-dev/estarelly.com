@@ -1,6 +1,6 @@
 import pg from 'pg'
 
-if (process.env.NODE_ENV === 'production') {
+if (process.env.APP_ENV === 'production') {
   throw new Error('O seed de desenvolvimento não pode rodar em produção.')
 }
 

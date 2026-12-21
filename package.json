@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run",
