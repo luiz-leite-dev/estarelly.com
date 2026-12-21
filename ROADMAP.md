@@ -22,8 +22,8 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
   - Critério: migração e seed aplicam do zero no Postgres local e podem ser repetidos; teste de integração cobre a conexão.
 - [ ] (manual) Criar o projeto no Neon na região `aws-sa-east-1`, com o branch principal (produção) e o branch `staging`, este antes de a produção ter dados reais. Conectar o projeto à integração Neon–Vercel para Preview; configurar URLs pooled e direct também no ambiente de produção da Cloudflare e definir `APP_ENV=production` nesse ambiente. Nenhuma credencial do Neon vai para o Codespace.
 - [ ] (manual) Criar conta na Cloudflare e token de API, guardado como segredo do GitHub Actions.
-- [ ] Deploy de teste na Cloudflare: uma página e uma consulta ao banco via Hyperdrive e `pg`, usando o adaptador OpenNext (ou vinext, se documentado em ADR).
-  - Critério: página responde em produção de teste lendo do Neon; se falhar, registrar o resultado em ADR e acionar o plano B do ADR 0007.
+- [ ] Deploy de teste na Cloudflare: Worker OpenNext `estarelly-cloudflare-test` com binding `HYPERDRIVE` e página `/cloudflare-check` que executa somente `SELECT 1`; workflow `workflow_dispatch` usa `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+  - Critério: workflow publica o Worker e a página remota retorna HTTP 200 com `SELECT 1 retornou 1`; se a publicação ou consulta remota falhar, registrar o resultado em ADR e acionar o plano B do ADR 0007. A compilação OpenNext e a consulta local pelo runtime Wrangler já foram verificadas; falta executar o workflow após ele estar disponível na branch padrão.
 - [ ] Preview na Vercel com integração Neon–Vercel: a integração cria um branch do Neon a partir de `staging` por PR e remove-o ao fechar o PR; `vercel-build` aplica migração e seed na URL direta antes de compilar.
   - Critério: PR de teste cria e remove o branch e o deploy executa migração, seed e build sem deixar recursos órfãos. Esta integração substitui o workflow de GitHub Actions para previews.
 - [ ] (manual) Documentar e aprovar o passo de migração em produção após o merge na `main`, sem acesso do agente às credenciais de produção.

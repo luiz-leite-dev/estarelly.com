@@ -3,13 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node --env-file-if-exists=.env.local scripts/run-with-local-hyperdrive.mjs dev",
     "build": "next build",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "npm run cf:build && wrangler deploy",
+    "cf:preview": "node --env-file-if-exists=.env.local scripts/run-with-local-hyperdrive.mjs preview",
     "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run",
-    "e2e": "playwright test",
+    "e2e": "node --env-file-if-exists=.env.local scripts/run-with-local-hyperdrive.mjs e2e",
     "db:generate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "db:seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
@@ -19,12 +22,14 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.20.2",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "1.94.0",
     "next": "16.2.12",
     "pg": "^8.23.1",
+    "pg-cloudflare": "1.4.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "shadcn": "4.24.1",
@@ -45,6 +50,7 @@
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.176.1"
   }
 }
