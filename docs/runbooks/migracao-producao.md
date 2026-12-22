@@ -23,6 +23,10 @@ O job usa o ambiente GitHub `production`. Quando esse ambiente exigir aprovaçã
 
 O workflow não executa `db:seed` e não altera dados de catálogo por seed.
 
+## Primeira execução
+
+Em 22/12/2026, a primeira execução do workflow de migração em produção foi aprovada e concluída com sucesso. A execução [51201510835](https://github.com/luiz-leite-dev/estarelly.com/actions/runs/51201510835) aplicou a migração `0000_initial`, que cria o schema `app`.
+
 ## Se a execução falhar
 
 1. Não aprove nem inicie outra execução até entender a falha.

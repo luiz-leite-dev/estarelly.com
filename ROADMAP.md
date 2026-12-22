@@ -26,7 +26,7 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
   - Critério: workflow publica o Worker e a página remota retorna HTTP 200 com `SELECT 1 retornou 1`; se a publicação ou consulta remota falhar, registrar o resultado em ADR e acionar o plano B do ADR 0007.
 - [x] Preview na Vercel com integração Neon–Vercel: a integração cria um branch do Neon a partir de `staging` por PR e remove-o ao fechar o PR; `vercel-build` aplica migração e seed na URL direta antes de compilar.
   - Critério: PR de teste cria e remove o branch e o deploy executa migração, seed e build sem deixar recursos órfãos. Esta integração substitui o workflow de GitHub Actions para previews.
-- [ ] (manual) Documentar e aprovar o passo de migração em produção após o merge na `main`, sem acesso do agente às credenciais de produção.
+- [x] (manual) Documentar e aprovar o passo de migração em produção após o merge na `main`, sem acesso do agente às credenciais de produção.
 - [ ] Modelar categorias, produtos, variações (tamanho, cor), imagens e estoque.
   - Critério: testes de integração cobrem criação, leitura e estoque nunca negativo.
 - [ ] Página de listagem com filtros, ordenação e busca.
