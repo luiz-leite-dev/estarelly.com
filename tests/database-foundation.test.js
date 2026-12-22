@@ -55,7 +55,9 @@ test('o seed recusa APP_ENV de produção sem depender de NODE_ENV', () => {
 test('o build de preview Vercel migra e semeia antes do build', () => {
   const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
   const build = readFileSync(resolve(root, 'scripts/vercel-build.mjs'), 'utf8')
+  const vercel = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8'))
 
+  expect(vercel.buildCommand).toBe('npm run vercel-build')
   expect(pkg.scripts['vercel-build']).toBe('node scripts/vercel-build.mjs')
   expect(build).toContain("process.env.VERCEL_ENV === 'preview'")
   expect(build.indexOf('db:migrate')).toBeLessThan(build.indexOf('db:seed'))

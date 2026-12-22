@@ -20,7 +20,7 @@ Regras:
 - O branch `staging` contém apenas dados fictícios do seed e é criado antes de a produção receber dados reais.
 - Branches de preview nunca derivam da produção, para não copiar dados pessoais de clientes (LGPD).
 - A integração Neon–Vercel cria e remove os branches de preview conforme o ciclo de vida do deploy/PR; ela substitui o workflow de GitHub Actions que gerenciaria esses branches.
-- O comando de build do Vercel executa `db:migrate` e `db:seed` somente quando `VERCEL_ENV=preview`, antes de `next build`.
+- O `vercel.json` define `npm run vercel-build`, que executa `db:migrate` e `db:seed` somente quando `VERCEL_ENV=preview`, antes de `next build`.
 - O seed bloqueia produção usando `APP_ENV=production`. O `NODE_ENV` não identifica o ambiente de aplicação, pois o Vercel usa `NODE_ENV=production` também durante builds de preview.
 - O ambiente de produção da Cloudflare deve definir `APP_ENV=production`; essa variável não é derivada de `NODE_ENV`.
 - O app usa a URL pooled (`DATABASE_URL`); migrações e seed usam a URL direta (`DATABASE_URL_UNPOOLED`).
