@@ -16,5 +16,6 @@ A Fase 1 do roadmap exige validar uma página Next.js em um Worker Cloudflare e 
 
 - O build OpenNext foi concluído e uma requisição ao Worker local pelo Wrangler retornou HTTP 200 com `SELECT 1 retornou 1`, usando o Postgres local.
 - `wrangler deploy --dry-run` também validou o bundle e reconheceu o binding `HYPERDRIVE` e `APP_ENV=production`, sem publicar ou conectar ao banco remoto.
-- O deploy remoto ainda não foi executado: o GitHub só permite disparar `workflow_dispatch` quando o arquivo do workflow existe na branch padrão, e esta alteração está em revisão no PR. Portanto, a conectividade remota ainda não tem resultado.
-- A tarefa permanece aberta no roadmap até a execução do workflow e a verificação da página remota. Não houve falha de deploy remoto; o plano B do ADR 0007 não foi acionado. Se o deploy ou a consulta remota falhar, registrar a falha e acionar o plano B (container Node em Render ou Railway) previsto no ADR 0007.
+- O deploy remoto foi concluído com sucesso pelo workflow [Deploy de teste na Cloudflare, execução 51191749672](https://github.com/luiz-leite-dev/estarelly.com/actions/runs/51191749672), em 22/12/2026. O Worker `estarelly-cloudflare-test` foi publicado com o binding `HYPERDRIVE`.
+- A URL `https://estarelly-cloudflare-test.estarelly.workers.dev/cloudflare-check` respondeu HTTP 200 e exibiu `SELECT 1 retornou 1`, confirmando a consulta pelo Hyperdrive.
+- As tentativas anteriores falharam antes desta execução bem-sucedida; após configurar `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` apenas para satisfazer a checagem local do Wrangler, o deploy e a consulta remota passaram. O plano B do ADR 0007 não foi acionado.
