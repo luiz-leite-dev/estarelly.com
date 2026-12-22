@@ -27,4 +27,7 @@ jobs:
         run: npm ci
 
       - name: Construir e publicar o Worker de teste
+        env:
+          # Satisfaz apenas a checagem do Wrangler; a conexão real vem do binding do Hyperdrive.
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgres://usuario:senha@localhost:5432/estarelly
         run: npm run cf:deploy
