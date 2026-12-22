@@ -25,6 +25,7 @@ Regras:
 - O ambiente de produção da Cloudflare deve definir `APP_ENV=production`; essa variável não é derivada de `NODE_ENV`.
 - O app usa a URL pooled (`DATABASE_URL`); migrações e seed usam a URL direta (`DATABASE_URL_UNPOOLED`).
 - Migrações em produção rodam em passo manual, aprovado por humano, após o merge na `main`.
+- O agente não tem acesso aos segredos do ambiente GitHub `production`, incluindo a credencial `DATABASE_URL_UNPOOLED` usada pelo workflow manual de migração.
 - Credenciais do Neon e de produção nunca ficam no Codespace.
 - Antes de qualquer funcionalidade de loja, fazer um deploy de teste (uma página e uma consulta ao banco) na Cloudflare.
 
