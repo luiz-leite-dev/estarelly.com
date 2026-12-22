@@ -33,3 +33,9 @@ Regras:
 - Custo inicial próximo de zero, mas com limites do plano gratuito da Cloudflare (CPU curta por requisição e limite diário de consultas no Hyperdrive); revisar antes do lançamento e considerar o plano pago.
 - O adaptador do Next.js para Workers (OpenNext ou vinext) é a parte menos madura da stack; o deploy de teste existe para reduzir esse risco. O build dedicado a previews na Vercel não altera o alvo de produção.
 - Plano B de hospedagem: container Node (Render ou Railway pagos) com o mesmo código `pg`.
+
+## Resultado dos testes de preview
+
+- O build de preview aplicou as migrações e o seed antes do `next build` (commit `11cbd72`).
+- O branch efêmero do Neon foi criado a partir de `staging` e removido ao fechar o PR de teste `test/preview-lifecycle`.
+- Os branches `staging` e `production` permaneceram intactos.
