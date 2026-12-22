@@ -1,3 +1,4 @@
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 
@@ -5,6 +6,17 @@ let pool: Pool | undefined
 let database: NodePgDatabase | undefined
 
 function getDatabaseUrl(): string {
+  if (process.env.APP_ENV === 'production') {
+    const { env } = getCloudflareContext()
+    const connectionString = env.HYPERDRIVE?.connectionString
+
+    if (!connectionString) {
+      throw new Error('O binding HYPERDRIVE precisa estar configurado na Cloudflare.')
+    }
+
+    return connectionString
+  }
+
   const connectionString = process.env.DATABASE_URL
 
   if (!connectionString) {
