@@ -8,7 +8,7 @@ A Fase 1 precisa modelar categorias, produtos, variações, imagens e estoque. O
 
 - Usar as tabelas `app.categories`, `app.products`, `app.product_variants` e `app.product_images`.
 - Cada produto pertence a uma categoria. Categorias e produtos têm `slug` único para identificação estável em URLs futuras.
-- Guardar o preço base do produto como inteiro em centavos. O banco rejeita preços negativos.
+- Guardar o preço base do produto em reais como `numeric(12,2)`. O Drizzle lê e escreve esse valor como string decimal para preservar exatidão; o banco rejeita preços negativos.
 - Representar cada variação como um SKU do produto, com tamanho e cor opcionais. O estoque é um inteiro não negativo, iniciado em zero, validado por uma restrição no banco.
 - Guardar imagens no nível do produto por `storage_key`, texto alternativo e posição. A chave não depende de um provedor; a integração com R2 será feita na tarefa de upload.
 - Exigir texto alternativo em toda imagem cadastrada. Excluir um produto remove suas variações e imagens; uma categoria com produtos não pode ser removida.

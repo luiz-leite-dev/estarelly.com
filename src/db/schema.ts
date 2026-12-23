@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  numeric,
   pgSchema,
   text,
   timestamp,
@@ -33,14 +34,14 @@ export const products = appSchema.table(
     name: text('name').notNull(),
     slug: text('slug').notNull(),
     description: text('description'),
-    priceCents: integer('price_cents').notNull(),
+    price: numeric('price', { precision: 12, scale: 2, mode: 'string' }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex('products_slug_unique').on(table.slug),
     index('products_category_id_idx').on(table.categoryId),
-    check('products_price_cents_nonnegative', sql`${table.priceCents} >= 0`),
+    check('products_price_nonnegative', sql`${table.price} >= 0`),
   ],
 )
 

@@ -22,9 +22,9 @@ test('cria e lê categoria, produto, variação, imagem e estoque', async () => 
     categoryId = category.rows[0].id
 
     const product = await getPool().query<{ id: string }>(
-      `INSERT INTO app.products (category_id, name, slug, description, price_cents)
+      `INSERT INTO app.products (category_id, name, slug, description, price)
        VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [categoryId, 'Produto de teste', productSlug, 'Descrição de teste', 12500],
+      [categoryId, 'Produto de teste', productSlug, 'Descrição de teste', '125.00'],
     )
     productId = product.rows[0].id
 
@@ -43,7 +43,7 @@ test('cria e lê categoria, produto, variação, imagem e estoque', async () => 
     const result = await getPool().query<{
       category_name: string
       product_name: string
-      price_cents: number
+      price: string
       sku: string
       size: string
       color: string
@@ -51,7 +51,7 @@ test('cria e lê categoria, produto, variação, imagem e estoque', async () => 
       storage_key: string
       alt_text: string
     }>(
-      `SELECT c.name AS category_name, p.name AS product_name, p.price_cents,
+      `SELECT c.name AS category_name, p.name AS product_name, p.price,
          v.sku, v.size, v.color, v.stock, i.storage_key, i.alt_text
        FROM app.products p
        JOIN app.categories c ON c.id = p.category_id
@@ -64,13 +64,29 @@ test('cria e lê categoria, produto, variação, imagem e estoque', async () => 
     expect(result.rows[0]).toMatchObject({
       category_name: 'Categoria de teste',
       product_name: 'Produto de teste',
-      price_cents: 12500,
+      price: '125.00',
       sku,
       size: 'M',
       color: 'Preto',
       stock: 3,
       storage_key: `catalogo/${suffix}.webp`,
       alt_text: 'Produto de teste em fundo neutro',
+    })
+
+    const priceColumn = await getPool().query<{
+      data_type: string
+      numeric_precision: string
+      numeric_scale: string
+    }>(
+      `SELECT data_type, numeric_precision::text, numeric_scale::text
+       FROM information_schema.columns
+       WHERE table_schema = 'app' AND table_name = 'products' AND column_name = 'price'`,
+    )
+
+    expect(priceColumn.rows[0]).toMatchObject({
+      data_type: 'numeric',
+      numeric_precision: '12',
+      numeric_scale: '2',
     })
   } finally {
     if (productId) await getPool().query('DELETE FROM app.products WHERE id = $1', [productId])
@@ -93,9 +109,9 @@ test('rejeita estoque negativo no banco de dados', async () => {
     categoryId = category.rows[0].id
 
     const product = await getPool().query<{ id: string }>(
-      `INSERT INTO app.products (category_id, name, slug, price_cents)
+      `INSERT INTO app.products (category_id, name, slug, price)
        VALUES ($1, $2, $3, $4) RETURNING id`,
-      [categoryId, 'Produto de estoque de teste', productSlug, 1000],
+      [categoryId, 'Produto de estoque de teste', productSlug, '10.00'],
     )
     productId = product.rows[0].id
 
