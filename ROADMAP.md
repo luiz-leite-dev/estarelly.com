@@ -29,7 +29,7 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 - [x] (manual) Documentar e aprovar o passo de migração em produção após o merge na `main`, sem acesso do agente às credenciais de produção.
 - [x] Modelar categorias, produtos, variações (tamanho, cor), imagens e estoque.
   - Critério: testes de integração cobrem criação, leitura e estoque nunca negativo.
-- [ ] Página de listagem com filtros, ordenação e busca.
+- [x] Página de listagem com filtros, ordenação e busca.
 - [ ] Página de produto com galeria, variações e disponibilidade.
   - Critério: navegação por teclado e rótulos acessíveis; Lighthouse de acessibilidade ≥ 95.
 
