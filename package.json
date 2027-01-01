@@ -19,7 +19,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:import-loja-integrada": "node --env-file-if-exists=.env.local scripts/import-loja-integrada.mjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.2",
