@@ -1,105 +1,75 @@
-import { getPool } from '@/src/db/client'
 import Link from 'next/link'
-import { z } from 'zod'
+import { getPool } from '@/src/db/client'
 import Menu from '../menu'
+import ProductListing, { type CatalogCategory, type CatalogProduct } from './product-listing'
 
 export const metadata = {
   title: 'Loja | Estarelly — The Medieval Atelier',
-  description: 'Explore o catálogo Estarelly por nome, categoria e preço.',
+  description: 'Descubra roupas de inspiração medieval feitas no atelier Estarelly.',
 }
 
-const searchSchema = z.object({
-  q: z.string().trim().max(100).catch(''),
-  category: z
-    .string()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-    .catch(''),
-  sort: z.enum(['recent', 'name', 'price_asc', 'price_desc']).catch('recent'),
-})
+export const dynamic = 'force-dynamic'
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>
-type SortOrder = z.infer<typeof searchSchema>['sort']
+async function getCatalog() {
+  const pool = getPool()
+  const [categoryResult, productResult] = await Promise.all([
+    pool.query<CatalogCategory>('SELECT name, slug FROM app.categories ORDER BY name ASC'),
+    pool.query<CatalogProduct>(`
+      SELECT
+        p.id,
+        p.name,
+        p.slug,
+        p.description,
+        p.price,
+        p.created_at,
+        c.name AS category_name,
+        c.slug AS category_slug,
+        COALESCE(variants.sizes, ARRAY[]::text[]) AS sizes,
+        COALESCE(variants.colors, ARRAY[]::text[]) AS colors,
+        image.storage_key AS image_src,
+        image.alt_text AS image_alt
+      FROM app.products p
+      JOIN app.categories c ON c.id = p.category_id
+      LEFT JOIN LATERAL (
+        SELECT
+          array_agg(DISTINCT v.size) FILTER (WHERE v.size IS NOT NULL) AS sizes,
+          array_agg(DISTINCT v.color) FILTER (WHERE v.color IS NOT NULL) AS colors
+        FROM app.product_variants v
+        WHERE v.product_id = p.id
+      ) variants ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT i.storage_key, i.alt_text
+        FROM app.product_images i
+        WHERE i.product_id = p.id
+        ORDER BY i.position ASC, i.created_at ASC
+        LIMIT 1
+      ) image ON TRUE
+      ORDER BY p.created_at DESC, p.name ASC
+    `),
+  ])
 
-type Product = {
-  id: string
-  name: string
-  description: string | null
-  price: string
-  category_name: string
+  const products = productResult.rows.map((product) => ({
+    ...product,
+    image_src: isDisplayableImage(product.image_src) ? product.image_src : null,
+    sizes: product.sizes ?? [],
+    colors: product.colors ?? [],
+  }))
+
+  return { categories: categoryResult.rows, products }
 }
 
-type Category = {
-  name: string
-  slug: string
-}
-
-const orderBy: Record<SortOrder, string> = {
-  recent: 'p.created_at DESC, p.name ASC',
-  name: 'LOWER(p.name) ASC, p.id ASC',
-  price_asc: 'p.price ASC, p.name ASC',
-  price_desc: 'p.price DESC, p.name ASC',
-}
-
-function firstValue(value: string | string[] | undefined): string {
-  return Array.isArray(value) ? (value[0] ?? '') : (value ?? '')
-}
-
-function formatPrice(price: string): string {
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(Number(price))
-}
-
-async function getCategories(): Promise<Category[]> {
-  const result = await getPool().query<Category>(
-    'SELECT name, slug FROM app.categories ORDER BY name ASC',
-  )
-  return result.rows
-}
-
-async function getProducts(filters: z.infer<typeof searchSchema>): Promise<Product[]> {
-  const conditions: string[] = []
-  const values: string[] = []
-
-  if (filters.q) {
-    values.push(`%${filters.q}%`)
-    const placeholder = `$${values.length}`
-    conditions.push(
-      `(p.name ILIKE ${placeholder} OR COALESCE(p.description, '') ILIKE ${placeholder})`,
-    )
+function isDisplayableImage(value: string | null): value is string {
+  if (!value) return false
+  if (value.startsWith('/') && !value.startsWith('//')) return true
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
   }
-
-  if (filters.category) {
-    values.push(filters.category)
-    conditions.push(`c.slug = $${values.length}`)
-  }
-
-  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
-  const result = await getPool().query<Product>(
-    `SELECT p.id, p.name, p.description, p.price, c.name AS category_name
-     FROM app.products p
-     JOIN app.categories c ON c.id = p.category_id
-     ${where}
-     ORDER BY ${orderBy[filters.sort]}`,
-    values,
-  )
-
-  return result.rows
 }
 
-function productCountLabel(count: number): string {
-  return count === 1 ? '1 peça encontrada' : `${count} peças encontradas`
-}
-
-export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
-  const params = await searchParams
-  const filters = searchSchema.parse({
-    q: firstValue(params.q),
-    category: firstValue(params.category),
-    sort: firstValue(params.sort),
-  })
-  const [categories, products] = await Promise.all([getCategories(), getProducts(filters)])
+export default async function ProductsPage() {
+  const { categories, products } = await getCatalog()
 
   return (
     <>
@@ -107,80 +77,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         Pular para o conteúdo
       </a>
       <header className="site-header catalog-header">
-        <Link className="wordmark" href="/#inicio" aria-label="Estarelly, início">
+        <Link aria-label="Estarelly, início" className="wordmark" href="/#inicio">
           Estarelly<span>✦</span>
         </Link>
         <Menu />
       </header>
-      <main id="conteudo" className="catalog-page">
-        <div className="catalog-heading">
-          <p className="eyebrow">The Medieval Atelier</p>
-          <h1>Peças para mundos próprios</h1>
-          <p>Encontre peças por nome, categoria ou preço.</p>
-        </div>
-
-        <form action="/produtos" method="get" className="catalog-filters" role="search">
-          <label className="catalog-search-field" htmlFor="product-search">
-            Buscar produtos
-            <input
-              id="product-search"
-              type="search"
-              name="q"
-              defaultValue={filters.q}
-              maxLength={100}
-              placeholder="Nome ou descrição"
-            />
-          </label>
-          <label htmlFor="product-category">
-            Categoria
-            <select id="product-category" name="category" defaultValue={filters.category}>
-              <option value="">Todas as categorias</option>
-              {categories.map((category) => (
-                <option key={category.slug} value={category.slug}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label htmlFor="product-sort">
-            Ordenar por
-            <select id="product-sort" name="sort" defaultValue={filters.sort}>
-              <option value="recent">Mais recentes</option>
-              <option value="name">Nome (A–Z)</option>
-              <option value="price_asc">Menor preço</option>
-              <option value="price_desc">Maior preço</option>
-            </select>
-          </label>
-          <button className="catalog-submit" type="submit">
-            Aplicar filtros
-          </button>
-        </form>
-
-        <section className="catalog-results" aria-labelledby="catalog-results-title">
-          <div className="catalog-results-heading">
-            <h2 id="catalog-results-title">Catálogo</h2>
-            <p role="status">{productCountLabel(products.length)}</p>
-          </div>
-          {products.length ? (
-            <div className="catalog-grid">
-              {products.map((product) => (
-                <article className="catalog-product" key={product.id}>
-                  <div className="catalog-product-mark" aria-hidden="true">
-                    ✦
-                  </div>
-                  <p className="catalog-product-category">{product.category_name}</p>
-                  <h2>{product.name}</h2>
-                  {product.description && (
-                    <p className="catalog-product-description">{product.description}</p>
-                  )}
-                  <p className="catalog-product-price">{formatPrice(product.price)}</p>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="catalog-empty">Nenhuma peça encontrada. Ajuste a busca ou os filtros.</p>
-          )}
-        </section>
+      <main className="catalog-page" id="conteudo">
+        <ProductListing categories={categories} products={products} />
       </main>
       <footer className="site-footer">
         <Link className="wordmark" href="/#inicio">

@@ -13,7 +13,7 @@ const suffix = randomUUID()
 const categorySlug = `e2e-vestuario-${suffix}`
 const otherCategorySlug = `e2e-aderecos-${suffix}`
 const productNames = {
-  expensive: `Vestido Lunar ${suffix}`,
+  expensive: `Túnica Lunar ${suffix}`,
   inexpensive: `Manto de Veludo ${suffix}`,
   otherCategory: `Broche Celeste ${suffix}`,
 }
@@ -39,8 +39,8 @@ test.beforeAll(async () => {
     [
       primaryCategoryId,
       productNames.expensive,
-      `e2e-vestido-${suffix}`,
-      'Descrição de vestido para teste de busca',
+      `e2e-tunica-${suffix}`,
+      'Descrição de túnica para teste de busca',
       '129.90',
       productNames.inexpensive,
       `e2e-manto-${suffix}`,
@@ -54,6 +54,12 @@ test.beforeAll(async () => {
     ],
   )
   productIds.push(...products.rows.map((row) => row.id))
+
+  await pool.query(
+    `INSERT INTO app.product_variants (product_id, sku, size, color, stock)
+     VALUES ($1, $2, 'M', 'Verde', 2)`,
+    [products.rows[0].id, `e2e-${suffix}`],
+  )
 })
 
 test.afterAll(async () => {
@@ -69,10 +75,10 @@ test.afterAll(async () => {
 test('busca produtos pelo nome', async ({ page }) => {
   await page.goto('/produtos')
 
-  await page.getByRole('searchbox', { name: 'Buscar produtos' }).fill(productNames.expensive)
-  await page.getByRole('button', { name: 'Aplicar filtros' }).click()
+  await page.getByRole('searchbox', { name: 'Buscar no atelier' }).fill(productNames.expensive)
+  await page.getByRole('button', { name: 'Buscar' }).click()
 
-  expect(new URL(page.url()).searchParams.get('q')).toBe(productNames.expensive)
+  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(productNames.expensive)
   await expect(page.getByRole('heading', { name: productNames.expensive })).toBeVisible()
   await expect(page.locator('.catalog-grid article')).toHaveCount(1)
 })
@@ -82,10 +88,75 @@ test('filtra por categoria e ordena pelo menor preço', async ({ page }) => {
 
   await page.getByLabel('Categoria').selectOption(categorySlug)
   await page.getByLabel('Ordenar por').selectOption('price_asc')
-  await page.getByRole('button', { name: 'Aplicar filtros' }).click()
 
-  expect(new URL(page.url()).searchParams.get('category')).toBe(categorySlug)
+  await expect.poll(() => new URL(page.url()).searchParams.get('category')).toBe(categorySlug)
+  await expect.poll(() => new URL(page.url()).searchParams.get('sort')).toBe('price_asc')
   await expect(page.locator('.catalog-grid article')).toHaveCount(2)
   await expect(page.locator('.catalog-grid article h2').nth(0)).toHaveText(productNames.inexpensive)
   await expect(page.locator('.catalog-grid article h2').nth(1)).toHaveText(productNames.expensive)
+})
+
+test('busca sem acento e relaciona capa com manto', async ({ page }) => {
+  await page.goto('/produtos')
+  await page.getByRole('searchbox', { name: 'Buscar no atelier' }).fill('tunica')
+  await page.getByRole('button', { name: 'Buscar' }).click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('tunica')
+  await expect(page.getByRole('heading', { name: productNames.expensive })).toBeVisible()
+
+  await page.getByRole('searchbox', { name: 'Buscar no atelier' }).fill('capa')
+  await page.getByRole('button', { name: 'Buscar' }).click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('capa')
+  await expect(page.getByRole('heading', { name: productNames.inexpensive })).toBeVisible()
+})
+
+test('preserva tamanho e cor na URL e nos resultados', async ({ page }) => {
+  await page.goto('/produtos')
+  await page.getByLabel('Categoria').selectOption(categorySlug)
+  await page.getByLabel('Tamanho').selectOption('M')
+  await page.getByLabel('Cor').selectOption('Verde')
+
+  await expect.poll(() => new URL(page.url()).searchParams.get('color')).toBe('Verde')
+  const currentUrl = new URL(page.url())
+  expect(currentUrl.searchParams.get('category')).toBe(categorySlug)
+  expect(currentUrl.searchParams.get('size')).toBe('M')
+  expect(currentUrl.searchParams.get('color')).toBe('Verde')
+  await expect(page.locator('.catalog-grid article')).toHaveCount(1)
+  await expect(page.locator('.catalog-grid article h2')).toHaveText(productNames.expensive)
+})
+
+test('mantém favoritos de visitante depois de recarregar', async ({ page }) => {
+  await page.goto('/produtos')
+  const favorite = page.getByRole('button', {
+    name: `Salvar ${productNames.expensive} nos favoritos`,
+  })
+  await favorite.click()
+  await expect(
+    page.getByRole('button', { name: `Remover ${productNames.expensive} dos favoritos` }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect(
+    page.getByRole('button', { name: `Remover ${productNames.expensive} dos favoritos` }),
+  ).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('mostra sugestões quando a busca não encontra peças', async ({ page }) => {
+  await page.goto('/produtos?q=palavra-inexistente-para-teste')
+  await expect(
+    page.getByRole('heading', { name: 'Nenhuma peça por aqui com essa combinação' }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver todas as peças' })).toBeVisible()
+})
+
+test('gaveta de filtros abre e fecha por teclado com foco restaurado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/produtos')
+  const trigger = page.getByRole('button', { name: 'Filtros' })
+  await trigger.click()
+
+  const dialog = page.getByRole('dialog', { name: 'Refinar peças' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Fechar filtros' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
 })
