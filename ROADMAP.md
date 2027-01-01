@@ -108,7 +108,8 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 
 ## Decisões pendentes (responder em `docs/perguntas.md`)
 
-- Catálogo inicial: 9 produtos ativos importados; peças do feed aguardando a planilha da Clau. Faltam peso/dimensões das embalagens, prazo de produção por peça e a categoria do Vestido Merida.
+- Redesenho de categorias (proposta implementada, **aguardando aprovação de Kayo e Clau no preview da Vercel** — não é decisão final de marca): 6 categorias sem subcategorias (`vestidos`, `tunicas-e-batas`, `capas-e-hoods`, `coletes-e-juboes`, `conjuntos-e-trajes`, `acessorios`), recategorizando os 9 produtos atuais em Vestidos (4) e Túnicas e Batas (5); as 4 demais ficam vazias e ocultas no filtro até a segunda carga. Aplicação na `staging` do Neon é passo manual do Kayo (`npm run db:seed`) após aprovação.
+- Catálogo inicial: 9 produtos ativos importados; peças do feed aguardando a planilha da Clau. Faltam peso/dimensões das embalagens e prazo de produção por peça (categoria do Vestido Merida incluída na proposta acima como Vestidos).
 - CEP de origem, dimensões e pesos das embalagens.
 - Política de troca e devolução.
 - Nota fiscal: emitir manualmente ou integrar (ex.: Bling, Focus NFe).
