@@ -31,9 +31,9 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
   - Critério: testes de integração cobrem criação, leitura e estoque nunca negativo.
 - [x] Página de listagem com filtros, ordenação e busca.
 - [x] Importar o catálogo ativo da Loja Integrada para a branch `staging` do Neon (9 produtos, SKU preservado como ID atual da Meta, imagens referenciadas do CDN atual).
-- [ ] Segunda carga do catálogo: peças do feed do Instagram ausentes da Loja Integrada, após a Clau preencher a planilha de dados faltantes (preço atual, tecido, cores, tamanhos, prazo, categoria, descrição e fotos originais); gerar SKU novo para cada peça que entrar.
-- [ ] Completar o schema com os campos que faltam para a operação sob encomenda e para a migração: prazo de produção por peça, status/disponibilidade, preço promocional, peso/dimensões para frete e ID/URL legados da Loja Integrada.
+- [ ] Completar o schema com os campos que faltam para a operação sob encomenda e para a migração: prazo de produção por peça, status/disponibilidade, preço promocional, peso/dimensões para frete e ID/URL legados da Loja Integrada. Migração aplicada na `staging`/produção segue o passo (manual) já documentado; o agente entrega migração e testes.
 - [ ] Homologação persistente na Cloudflare: Worker de homologação (`env.staging` no Wrangler) ligado à branch `staging` do Neon via Hyperdrive, publicado automaticamente a cada merge na `main` pelo GitHub Actions e protegido pelo Cloudflare Access com login por código de e-mail (somente Kayo e Clau, sem conta na Cloudflare). Previews de PR continuam na Vercel.
+  - (manual) Criar a configuração do Hyperdrive apontando para a `staging` do Neon e a aplicação/política do Cloudflare Access com os e-mails de Kayo e Clau, guardando segredos fora do repositório; o agente escreve o `env.staging`, o workflow de deploy e a documentação do passo a passo.
   - Critério: endereço fixo de homologação sempre na versão mais recente da `main`, acessível pela Clau só com o e-mail dela, e inacessível para quem não estiver na lista do Access.
 - [ ] Página `/links` com botões de Instagram, WhatsApp e loja (destino do QR Code do cartão de Ano Novo e do link da bio).
 - [ ] Página `/licenca-estarelly-runas` com o texto da licença privada da fonte Estarelly Runas, sem distribuir nem embutir a fonte no site (marca em curvas/imagem e fonte pública para o texto).
@@ -77,6 +77,8 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 
 ## Fase 6 — Painel administrativo
 
+- [ ] Segunda carga do catálogo: peças do feed do Instagram ausentes da Loja Integrada; gerar SKU novo para cada peça que entrar. Não bloqueia as fases anteriores: executar no mais tardar antes de a Clau testar a tela de cadastro de novos produtos desta fase ou antes da virada para produção (Fase 8), o que vier primeiro.
+  - (manual) Clau preenche a planilha de dados faltantes (preço atual, tecido, cores, tamanhos, prazo, categoria, descrição e fotos originais) e Kayo executa a importação na `staging` do Neon, pois o Codespace não recebe credencial do Neon. O agente prepara o importador, o dry-run e o relatório de divergências.
 - [ ] CRUD de produtos, variações, estoque e upload de imagens (Cloudflare R2).
 - [ ] Gestão de pedidos: filtros, detalhe, mudança de status, cancelamento.
 - [ ] Gestão de entregas: gerar etiqueta e código de rastreio, atualizar status.
@@ -88,7 +90,8 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 - [ ] Metadados, Open Graph, dados estruturados de produto e sitemap.
 - [ ] Imagens otimizadas e Lighthouse de desempenho ≥ 90 no mobile.
 - [ ] Páginas de política de troca, privacidade (LGPD), termos e contato.
-- [ ] Feed do catálogo da Meta gerado pelo Next a partir do Postgres (uma linha por variação, `id` = SKU/ID atual da Meta, `item_group_id` do produto pai, preço em BRL, link e imagem absolutos no domínio próprio), mantendo o mesmo catálogo no Gerenciador de Comércio e a mesma loja do Instagram: trocar só a fonte de dados do feed da Loja Integrada, sem rodar os dois feeds com os mesmos IDs ao mesmo tempo.
+- [ ] Feed do catálogo da Meta gerado pelo Next a partir do Postgres (uma linha por variação, `id` = SKU/ID atual da Meta, `item_group_id` do produto pai, preço em BRL, link e imagem absolutos no domínio próprio).
+  - (manual) No Gerenciador de Comércio, trocar a fonte de dados do feed da Loja Integrada para o feed novo mantendo o mesmo catálogo e a mesma loja do Instagram, sem rodar os dois feeds com os mesmos IDs ao mesmo tempo, e conferir os diagnósticos.
 - [ ] Avaliações de produtos e prova social (se aprovado pela marca).
 - [ ] Animações da marca respeitando movimento reduzido.
 
@@ -100,7 +103,7 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 - [ ] (manual) Trocar credenciais de sandbox por produção e fazer um pedido real de baixo valor.
 - [ ] Rever limites do plano gratuito da Cloudflare (CPU por requisição e consultas diárias do Hyperdrive) e decidir pelo plano pago.
 - [ ] Monitoramento de erros (Sentry) e backup do banco.
-- [ ] Revisão humana de segurança em autenticação, pagamentos e permissões.
+- [ ] (manual) Revisão humana de segurança em autenticação, pagamentos e permissões.
 
 ## Decisões pendentes (responder em `docs/perguntas.md`)
 
