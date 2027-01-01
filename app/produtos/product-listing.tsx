@@ -13,6 +13,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { existingFavoriteIds } from '@/src/catalog/favorites'
 import { matchesCatalogQuery, normalizeCatalogText } from '@/src/catalog/search'
 
 export type CatalogProduct = {
@@ -28,6 +29,7 @@ export type CatalogProduct = {
   colors: string[]
   image_src: string | null
   image_alt: string | null
+  production_lead_time_days?: number | null
 }
 
 export type CatalogCategory = { name: string; slug: string }
@@ -48,7 +50,7 @@ const SORTS = [
   { value: 'relevance', label: 'Relevância' },
   { value: 'price_asc', label: 'Menor preço' },
   { value: 'price_desc', label: 'Maior preço' },
-  { value: 'newest', label: 'Novidades' },
+  { value: 'newest', label: 'Data de cadastro' },
 ]
 
 function subscribeToFavorites(onChange: () => void): () => void {
@@ -104,6 +106,13 @@ function uniqueValues(products: CatalogProduct[], field: 'sizes' | 'colors'): st
   )
 }
 
+function hasInvalidPriceRange(filters: Filters): boolean {
+  if (!filters.min || !filters.max) return false
+  const minimum = Number(filters.min)
+  const maximum = Number(filters.max)
+  return Number.isFinite(minimum) && Number.isFinite(maximum) && minimum > maximum
+}
+
 function matchesFilters(product: CatalogProduct, filters: Filters, ignore = ''): boolean {
   if (
     !matchesCatalogQuery(
@@ -121,8 +130,10 @@ function matchesFilters(product: CatalogProduct, filters: Filters, ignore = ''):
   if (ignore !== 'size' && filters.size && !product.sizes.includes(filters.size)) return false
   if (ignore !== 'color' && filters.color && !product.colors.includes(filters.color)) return false
   const price = Number(product.price)
-  if (filters.min && ignore !== 'min' && price < Number(filters.min)) return false
-  if (filters.max && ignore !== 'max' && price > Number(filters.max)) return false
+  if (!hasInvalidPriceRange(filters)) {
+    if (filters.min && ignore !== 'min' && price < Number(filters.min)) return false
+    if (filters.max && ignore !== 'max' && price > Number(filters.max)) return false
+  }
   return true
 }
 
@@ -224,14 +235,15 @@ function FilterFields({
           <span className="sr-only">Preço mínimo em reais</span>
           <input
             aria-label="Preço mínimo em reais"
+            key={filters.min}
             inputMode="decimal"
             min="0"
             name="min"
             placeholder="De R$"
             step="0.01"
             type="number"
-            value={filters.min}
-            onChange={(event) => update('min', event.target.value)}
+            defaultValue={filters.min}
+            onBlur={(event) => update('min', event.currentTarget.value)}
           />
         </label>
         <span aria-hidden="true">até</span>
@@ -239,17 +251,23 @@ function FilterFields({
           <span className="sr-only">Preço máximo em reais</span>
           <input
             aria-label="Preço máximo em reais"
+            key={filters.max}
             inputMode="decimal"
             min="0"
             name="max"
             placeholder="Até R$"
             step="0.01"
             type="number"
-            value={filters.max}
-            onChange={(event) => update('max', event.target.value)}
+            defaultValue={filters.max}
+            onBlur={(event) => update('max', event.currentTarget.value)}
           />
         </label>
       </fieldset>
+      {hasInvalidPriceRange(filters) && (
+        <p className="catalog-price-error" role="alert">
+          O preço mínimo não pode ser maior que o máximo.
+        </p>
+      )}
     </>
   )
 }
@@ -268,11 +286,7 @@ function ProductCard({
   return (
     <article className="catalog-card">
       <div className="catalog-card-image-wrap">
-        <Link
-          aria-label={`Ver ${product.name}, ${formatPrice(product.price)}`}
-          className="catalog-card-image-link"
-          href={`/produtos/${product.slug}`}
-        >
+        <Link className="catalog-card-image-link" href={`/produtos/${product.slug}`}>
           {product.image_src ? (
             <Image
               alt={
@@ -289,6 +303,7 @@ function ProductCard({
             <div className="catalog-image-unavailable" aria-label="Foto ainda não cadastrada">
               <span aria-hidden="true">✦</span>
               <span>Imagem indisponível</span>
+              <span className="sr-only">Ver {product.name}</span>
             </div>
           )}
         </Link>
@@ -309,8 +324,21 @@ function ProductCard({
       <div className="catalog-card-copy">
         <p className="catalog-card-category">{product.category_name}</p>
         <h2>
-          <Link href={`/produtos/${product.slug}`}>{product.name}</Link>
+          <Link href={`/produtos/${product.slug}`} tabIndex={-1}>
+            {product.name}
+          </Link>
         </h2>
+        <p className="catalog-made-to-order">
+          <span>Feito sob encomenda</span>
+          {product.production_lead_time_days != null &&
+            Number.isFinite(product.production_lead_time_days) &&
+            product.production_lead_time_days > 0 && (
+              <span>
+                Produção em até {product.production_lead_time_days}{' '}
+                {product.production_lead_time_days === 1 ? 'dia útil' : 'dias úteis'}
+              </span>
+            )}
+        </p>
         <p className="catalog-card-price">{formatPrice(product.price)}</p>
       </div>
     </article>
@@ -337,6 +365,14 @@ export default function ProductListing({
     () => '[]',
   )
   const favorites = useMemo(() => parseFavorites(favoritesSnapshot), [favoritesSnapshot])
+  const catalogFavoriteIds = useMemo(
+    () =>
+      existingFavoriteIds(
+        favorites,
+        products.map((product) => product.id),
+      ),
+    [favorites, products],
+  )
   const search = searchDraft.query === filters.q ? searchDraft.value : filters.q
   const filterTriggerRef = useRef<HTMLButtonElement>(null)
   const filterCloseRef = useRef<HTMLButtonElement>(null)
@@ -364,11 +400,12 @@ export default function ProductListing({
       sortProducts(
         products.filter(
           (product) =>
-            matchesFilters(product, filters) && (!showFavorites || favorites.includes(product.id)),
+            matchesFilters(product, filters) &&
+            (!showFavorites || catalogFavoriteIds.includes(product.id)),
         ),
         filters,
       ),
-    [favorites, filters, products, showFavorites],
+    [catalogFavoriteIds, filters, products, showFavorites],
   )
   const activeChips: Array<{ key: keyof Filters; label: string }> = []
   if (filters.q) activeChips.push({ key: 'q', label: `Busca: ${filters.q}` })
@@ -409,9 +446,9 @@ export default function ProductListing({
 
   function toggleFavorite(id: string) {
     saveFavorites(
-      favorites.includes(id)
-        ? favorites.filter((favoriteId) => favoriteId !== id)
-        : [...favorites, id],
+      catalogFavoriteIds.includes(id)
+        ? catalogFavoriteIds.filter((favoriteId) => favoriteId !== id)
+        : [...catalogFavoriteIds, id],
     )
   }
 
@@ -470,7 +507,7 @@ export default function ProductListing({
           type="button"
         >
           <Heart aria-hidden="true" fill={showFavorites ? 'currentColor' : 'none'} size={17} />
-          Favoritos ({favorites.length})
+          Favoritos ({catalogFavoriteIds.length})
         </button>
         <label className="catalog-sort">
           <span>Ordenar por</span>
@@ -480,7 +517,7 @@ export default function ProductListing({
           >
             {SORTS.map((sort) => (
               <option key={sort.value} value={sort.value}>
-                {sort.label}
+                {sort.value === 'relevance' && !filters.q ? 'Nome (A–Z)' : sort.label}
               </option>
             ))}
           </select>
@@ -600,9 +637,9 @@ export default function ProductListing({
           <div className="catalog-grid">
             {results.map((product, index) => (
               <ProductCard
-                favorite={favorites.includes(product.id)}
+                favorite={catalogFavoriteIds.includes(product.id)}
                 key={product.id}
-                priority={index < 4}
+                priority={index < 2}
                 product={product}
                 toggleFavorite={toggleFavorite}
               />

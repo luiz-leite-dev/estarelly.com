@@ -81,6 +81,8 @@ test('busca produtos pelo nome', async ({ page }) => {
   await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(productNames.expensive)
   await expect(page.getByRole('heading', { name: productNames.expensive })).toBeVisible()
   await expect(page.locator('.catalog-grid article')).toHaveCount(1)
+  await expect(page.locator('.catalog-grid article').getByText('Feito sob encomenda')).toBeVisible()
+  await expect(page.locator('.catalog-grid article a[tabindex="-1"]')).toHaveCount(1)
 })
 
 test('filtra por categoria e ordena pelo menor preço', async ({ page }) => {
@@ -139,12 +141,34 @@ test('mantém favoritos de visitante depois de recarregar', async ({ page }) => 
   ).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('ignora favoritos órfãos na contagem e na lista', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('estarelly:favorites:v1', JSON.stringify(['produto-removido']))
+  })
+  await page.goto('/produtos')
+
+  const favoritesButton = page.getByRole('button', { name: 'Favoritos (0)' })
+  await expect(favoritesButton).toBeVisible()
+  await favoritesButton.click()
+  await expect(
+    page.getByRole('heading', { name: 'Nenhuma peça por aqui com essa combinação' }),
+  ).toBeVisible()
+})
+
 test('mostra sugestões quando a busca não encontra peças', async ({ page }) => {
   await page.goto('/produtos?q=palavra-inexistente-para-teste')
   await expect(
     page.getByRole('heading', { name: 'Nenhuma peça por aqui com essa combinação' }),
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ver todas as peças' })).toBeVisible()
+})
+
+test('faixa de preço inválida explica o estado e preserva resultados', async ({ page }) => {
+  await page.goto('/produtos?min=200&max=100')
+  await expect(page.locator('.catalog-price-error')).toHaveText(
+    'O preço mínimo não pode ser maior que o máximo.',
+  )
+  await expect(page.locator('.catalog-grid article')).toHaveCount(3)
 })
 
 test('gaveta de filtros abre e fecha por teclado com foco restaurado', async ({ page }) => {

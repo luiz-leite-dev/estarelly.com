@@ -5,7 +5,8 @@ const synonyms: Record<string, string[]> = {
   mantos: ['manto', 'capa'],
   tunica: ['tunica', 'túnica'],
   tunicas: ['tunica', 'túnica'],
-  vestido: ['vestido', 'vestuário', 'roupa'],
+  vestido: ['vestido', 'vestidos'],
+  vestidos: ['vestido', 'vestidos'],
   viking: ['viking', 'medieval'],
   medieval: ['medieval', 'viking'],
 }
@@ -30,11 +31,14 @@ export function matchesCatalogQuery(
   const terms = normalizeCatalogText(query).split(/\s+/).filter(Boolean)
   if (!terms.length) return true
 
-  const searchable = normalizeCatalogText(
+  const searchable = ` ${normalizeCatalogText(
     [name, description, category, ...sizes, ...colors].join(' '),
-  )
+  )} `
   return terms.every((term) => {
     const equivalents = synonyms[term] ?? [term]
-    return equivalents.some((equivalent) => searchable.includes(normalizeCatalogText(equivalent)))
+    return equivalents.some((equivalent) => {
+      const normalized = normalizeCatalogText(equivalent)
+      return searchable.includes(` ${normalized} `)
+    })
   })
 }

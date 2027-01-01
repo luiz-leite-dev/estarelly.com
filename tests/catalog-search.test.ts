@@ -16,4 +16,14 @@ describe('busca do catálogo', () => {
       matchesCatalogQuery('Túnica', 'Linho', 'Vestidos', ['M'], ['Verde'], 'tunica verde m'),
     ).toBe(true)
   })
+
+  it('não encontra parte de uma palavra como se fosse um termo inteiro', () => {
+    expect(matchesCatalogQuery('Mantovana medieval', '', 'Acessórios', [], [], 'manto')).toBe(false)
+  })
+
+  it('não amplia vestido para qualquer produto descrito genericamente como roupa', () => {
+    expect(
+      matchesCatalogQuery('Capa de viagem', 'Roupa histórica', 'Capas', [], [], 'vestido'),
+    ).toBe(false)
+  })
 })
