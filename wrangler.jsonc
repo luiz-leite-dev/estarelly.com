@@ -26,4 +26,31 @@
   "observability": {
     "enabled": true,
   },
+  "env": {
+    "staging": {
+      "name": "estarelly-homologacao",
+      "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS",
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "estarelly-homologacao",
+        },
+      ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "fbd526d6e527497e9988afdde7a5cddd",
+        },
+      ],
+      "vars": {
+        "APP_ENV": "staging",
+      },
+      "observability": {
+        "enabled": true,
+      },
+    },
+  },
 }

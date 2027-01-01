@@ -1,5 +1,5 @@
 interface CloudflareEnv {
-  APP_ENV: 'production'
+  APP_ENV: 'production' | 'staging'
   HYPERDRIVE: { connectionString: string }
 }
 declare namespace Cloudflare {

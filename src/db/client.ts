@@ -6,7 +6,7 @@ let pool: Pool | undefined
 let database: NodePgDatabase | undefined
 
 function getDatabaseUrl(): string {
-  if (process.env.APP_ENV === 'production') {
+  if (process.env.APP_ENV === 'production' || process.env.APP_ENV === 'staging') {
     const { env } = getCloudflareContext()
     const connectionString = env.HYPERDRIVE?.connectionString
 
