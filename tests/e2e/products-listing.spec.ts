@@ -163,6 +163,23 @@ test('mostra sugestões quando a busca não encontra peças', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Ver todas as peças' })).toBeVisible()
 })
 
+test('oculta categorias vazias no filtro e nas sugestões', async ({ page }) => {
+  const emptySlug = `e2e-vazia-${suffix}`
+  const emptyName = `Categoria Vazia E2E ${suffix}`
+  const inserted = await pool.query<{ id: string }>(
+    'INSERT INTO app.categories (name, slug) VALUES ($1, $2) RETURNING id',
+    [emptyName, emptySlug],
+  )
+  categoryIds.push(inserted.rows[0].id)
+
+  await page.goto('/produtos')
+  const categoryOptions = await page.getByLabel('Categoria').locator('option').allTextContents()
+  expect(categoryOptions).not.toContain(emptyName)
+
+  await page.goto('/produtos?q=palavra-inexistente-para-teste')
+  await expect(page.getByRole('button', { name: emptyName })).toHaveCount(0)
+})
+
 test('faixa de preço inválida explica o estado e preserva resultados', async ({ page }) => {
   await page.goto('/produtos?min=200&max=100')
   await expect(page.locator('.catalog-price-error')).toHaveText(

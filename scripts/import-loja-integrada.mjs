@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
+import { resolveProductCategory } from '../src/catalog/categories.mjs'
 
 const IMAGE_COLUMNS = ['imagem-1', 'imagem-2', 'imagem-3', 'imagem-4', 'imagem-5']
 const FALLBACK_CATEGORY = 'Sem categoria'
@@ -187,8 +188,17 @@ export function normalizeCatalog(rows) {
       continue
     }
 
-    const categoryName = row['categoria-nome-nivel-1'] || FALLBACK_CATEGORY
-    if (categoryName === FALLBACK_CATEGORY) {
+    const slug = slugify(name)
+    const sourceCategoryName = row['categoria-nome-nivel-1'] || ''
+    const sourceCategorySlug = sourceCategoryName ? slugify(sourceCategoryName) : ''
+    const { category, usedFallback } = resolveProductCategory({
+      sku,
+      slug,
+      sourceCategoryName,
+      sourceCategorySlug,
+      fallbackCategory: { name: FALLBACK_CATEGORY, slug: slugify(FALLBACK_CATEGORY) },
+    })
+    if (usedFallback) {
       warnings.push(`${name} (${sku}) está sem categoria; usando "${FALLBACK_CATEGORY}".`)
     }
     const leadTime = row['estoque-situacao-em-estoque']
@@ -201,10 +211,11 @@ export function normalizeCatalog(rows) {
     products.push({
       sku,
       name,
-      slug: slugify(name),
+      slug,
       description: htmlToText(row['descricao-completa']),
       price: price.toFixed(2),
-      category: { name: categoryName, slug: slugify(categoryName) },
+      category,
+      sourceCategory: sourceCategoryName || FALLBACK_CATEGORY,
       images: IMAGE_COLUMNS.map((column) => row[column]).filter((url) =>
         /^https?:\/\//.test(url ?? ''),
       ),
@@ -220,8 +231,12 @@ export function formatReport({ products, skipped, warnings }, apply) {
     `Produtos ativos a importar: ${products.length}`,
   ]
   for (const product of products) {
+    const categoryLabel =
+      product.sourceCategory && product.sourceCategory !== product.category.name
+        ? `${product.category.name} (origem: ${product.sourceCategory})`
+        : product.category.name
     lines.push(
-      `  - ${product.name} (${product.sku}) · R$ ${product.price} · ${product.category.name} · ${product.images.length} imagem(ns)`,
+      `  - ${product.name} (${product.sku}) · R$ ${product.price} · ${categoryLabel} · ${product.images.length} imagem(ns)`,
     )
   }
   if (skipped.length > 0) {

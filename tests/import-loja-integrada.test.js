@@ -68,12 +68,109 @@ test('normalizeCatalog importa só ativos e preserva o SKU', () => {
     slug: 'vestido-ebano',
     price: '200.00',
     description: 'Vestido longo.',
+    category: { name: 'Vestidos', slug: 'vestidos' },
     images: ['https://cdn.exemplo/1.jpg'],
   })
-  expect(products[1].category).toEqual({ name: 'Sem categoria', slug: 'sem-categoria' })
+  expect(products[1].category).toEqual({ name: 'Vestidos', slug: 'vestidos' })
   expect(skipped).toHaveLength(2)
   expect(warnings.some((warning) => warning.includes('prazo "10 dias"'))).toBe(true)
-  expect(warnings.some((warning) => warning.includes('sem categoria'))).toBe(true)
+  expect(warnings.some((warning) => warning.includes('sem categoria'))).toBe(false)
+})
+
+test('normalizeCatalog mapeia os 9 produtos e categorias legadas para a nova taxonomia', () => {
+  const { products, warnings } = normalizeCatalog([
+    {
+      sku: 'S1',
+      nome: 'Vestido Ébano',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Medieval',
+    },
+    {
+      sku: 'S2',
+      nome: 'Vestido Elidriana',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Medieval',
+    },
+    {
+      sku: 'S3',
+      nome: 'Vestido Tharamor',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Medieval',
+    },
+    {
+      sku: 'S4',
+      nome: 'Vestido Merida',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': '',
+    },
+    {
+      sku: 'S5',
+      nome: 'Bata Durnheim',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Medieval',
+    },
+    {
+      sku: 'S6',
+      nome: 'Bata de Skarn',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Medieval',
+    },
+    {
+      sku: 'S7',
+      nome: 'Bata Aegir',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Medieval',
+    },
+    {
+      sku: 'S8',
+      nome: 'Bata Legado',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Medieval',
+    },
+    {
+      sku: 'S9',
+      nome: 'Túnica de Eldor',
+      ativo: 'S',
+      'preco-cheio': '200',
+      'categoria-nome-nivel-1': 'Túnica',
+    },
+    {
+      sku: 'S10',
+      nome: 'Peça Nova Sem Mapa',
+      ativo: 'S',
+      'preco-cheio': '150',
+      'categoria-nome-nivel-1': 'Túnica',
+    },
+    {
+      sku: 'S11',
+      nome: 'Peça Misteriosa',
+      ativo: 'S',
+      'preco-cheio': '150',
+      'categoria-nome-nivel-1': '',
+    },
+  ])
+
+  const byName = Object.fromEntries(products.map((product) => [product.name, product.category]))
+  expect(byName['Vestido Ébano']).toEqual({ name: 'Vestidos', slug: 'vestidos' })
+  expect(byName['Vestido Elidriana']).toEqual({ name: 'Vestidos', slug: 'vestidos' })
+  expect(byName['Vestido Tharamor']).toEqual({ name: 'Vestidos', slug: 'vestidos' })
+  expect(byName['Vestido Merida']).toEqual({ name: 'Vestidos', slug: 'vestidos' })
+  expect(byName['Bata Durnheim']).toEqual({ name: 'Túnicas e Batas', slug: 'tunicas-e-batas' })
+  expect(byName['Bata de Skarn']).toEqual({ name: 'Túnicas e Batas', slug: 'tunicas-e-batas' })
+  expect(byName['Bata Aegir']).toEqual({ name: 'Túnicas e Batas', slug: 'tunicas-e-batas' })
+  expect(byName['Bata Legado']).toEqual({ name: 'Túnicas e Batas', slug: 'tunicas-e-batas' })
+  expect(byName['Túnica de Eldor']).toEqual({ name: 'Túnicas e Batas', slug: 'tunicas-e-batas' })
+  expect(byName['Peça Nova Sem Mapa']).toEqual({ name: 'Túnicas e Batas', slug: 'tunicas-e-batas' })
+  expect(byName['Peça Misteriosa']).toEqual({ name: 'Sem categoria', slug: 'sem-categoria' })
+  expect(warnings.some((warning) => warning.includes('Peça Misteriosa'))).toBe(true)
 })
 
 test('o importador recusa gravar em produção', () => {

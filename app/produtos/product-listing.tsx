@@ -407,6 +407,10 @@ export default function ProductListing({
       ),
     [catalogFavoriteIds, filters, products, showFavorites],
   )
+  const populatedCategories = useMemo(() => {
+    const slugsWithProducts = new Set(products.map((product) => product.category_slug))
+    return categories.filter((category) => slugsWithProducts.has(category.slug))
+  }, [categories, products])
   const activeChips: Array<{ key: keyof Filters; label: string }> = []
   if (filters.q) activeChips.push({ key: 'q', label: `Busca: ${filters.q}` })
   if (filters.category) {
@@ -651,7 +655,7 @@ export default function ProductListing({
             <h3>Nenhuma peça por aqui com essa combinação</h3>
             <p>Experimente outra palavra ou explore uma categoria do atelier.</p>
             <div className="catalog-suggestions">
-              {categories.slice(0, 4).map((category) => (
+              {populatedCategories.slice(0, 4).map((category) => (
                 <button
                   key={category.slug}
                   onClick={() => chooseSuggestion(category.slug)}
