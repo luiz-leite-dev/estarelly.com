@@ -29,7 +29,14 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 - [x] (manual) Documentar e aprovar o passo de migração em produção após o merge na `main`, sem acesso do agente às credenciais de produção.
 - [x] Modelar categorias, produtos, variações (tamanho, cor), imagens e estoque.
   - Critério: testes de integração cobrem criação, leitura e estoque nunca negativo.
-- [ ] Página de listagem com filtros, ordenação e busca.
+- [x] Página de listagem com filtros, ordenação e busca.
+- [x] Importar o catálogo ativo da Loja Integrada para a branch `staging` do Neon (9 produtos, SKU preservado como ID atual da Meta, imagens referenciadas do CDN atual).
+- [ ] Segunda carga do catálogo: peças do feed do Instagram ausentes da Loja Integrada, após a Clau preencher a planilha de dados faltantes (preço atual, tecido, cores, tamanhos, prazo, categoria, descrição e fotos originais); gerar SKU novo para cada peça que entrar.
+- [ ] Completar o schema com os campos que faltam para a operação sob encomenda e para a migração: prazo de produção por peça, status/disponibilidade, preço promocional, peso/dimensões para frete e ID/URL legados da Loja Integrada.
+- [ ] Homologação persistente na Cloudflare: Worker de homologação (`env.staging` no Wrangler) ligado à branch `staging` do Neon via Hyperdrive, publicado automaticamente a cada merge na `main` pelo GitHub Actions e protegido pelo Cloudflare Access com login por código de e-mail (somente Kayo e Clau, sem conta na Cloudflare). Previews de PR continuam na Vercel.
+  - Critério: endereço fixo de homologação sempre na versão mais recente da `main`, acessível pela Clau só com o e-mail dela, e inacessível para quem não estiver na lista do Access.
+- [ ] Página `/links` com botões de Instagram, WhatsApp e loja (destino do QR Code do cartão de Ano Novo e do link da bio).
+- [ ] Página `/licenca-estarelly-runas` com o texto da licença privada da fonte Estarelly Runas, sem distribuir nem embutir a fonte no site (marca em curvas/imagem e fonte pública para o texto).
 - [ ] Página de produto com galeria, variações e disponibilidade.
   - Critério: navegação por teclado e rótulos acessíveis; Lighthouse de acessibilidade ≥ 95.
 
@@ -81,12 +88,15 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 - [ ] Metadados, Open Graph, dados estruturados de produto e sitemap.
 - [ ] Imagens otimizadas e Lighthouse de desempenho ≥ 90 no mobile.
 - [ ] Páginas de política de troca, privacidade (LGPD), termos e contato.
+- [ ] Feed do catálogo da Meta gerado pelo Next a partir do Postgres (uma linha por variação, `id` = SKU/ID atual da Meta, `item_group_id` do produto pai, preço em BRL, link e imagem absolutos no domínio próprio), mantendo o mesmo catálogo no Gerenciador de Comércio e a mesma loja do Instagram: trocar só a fonte de dados do feed da Loja Integrada, sem rodar os dois feeds com os mesmos IDs ao mesmo tempo.
 - [ ] Avaliações de produtos e prova social (se aprovado pela marca).
 - [ ] Animações da marca respeitando movimento reduzido.
 
 ## Fase 8 — Lançamento
 
 - [ ] (manual) Configurar variáveis de ambiente e domínio na Cloudflare.
+- [ ] Mapa de redirecionamentos das URLs da Loja Integrada para as novas e conferência de `/links` e `/licenca-estarelly-runas` no domínio final.
+- [ ] (manual) Conferir a verificação do domínio na Meta (preferir TXT no DNS) e o Pixel/CAPI enviando `content_ids` iguais aos `id` do feed antes de trocar a fonte do catálogo.
 - [ ] (manual) Trocar credenciais de sandbox por produção e fazer um pedido real de baixo valor.
 - [ ] Rever limites do plano gratuito da Cloudflare (CPU por requisição e consultas diárias do Hyperdrive) e decidir pelo plano pago.
 - [ ] Monitoramento de erros (Sentry) e backup do banco.
@@ -94,7 +104,7 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
 
 ## Decisões pendentes (responder em `docs/perguntas.md`)
 
-- Catálogo inicial: produtos, preços, fotos e variações reais.
+- Catálogo inicial: 9 produtos ativos importados; peças do feed aguardando a planilha da Clau. Faltam peso/dimensões das embalagens, prazo de produção por peça e a categoria do Vestido Merida.
 - CEP de origem, dimensões e pesos das embalagens.
 - Política de troca e devolução.
 - Nota fiscal: emitir manualmente ou integrar (ex.: Bling, Focus NFe).
