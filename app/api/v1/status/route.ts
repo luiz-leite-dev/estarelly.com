@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server'
-import { getPool } from '@/src/db/client'
+import { withPool } from '@/src/db/client'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const result = await getPool().query<{
-    version: string
-    max_connections: string
-    open_client_connections: string
-  }>(`
+  const result = await withPool((pool) =>
+    pool.query<{
+      version: string
+      max_connections: string
+      open_client_connections: string
+    }>(`
     SELECT
       version() AS version,
       current_setting('max_connections') AS max_connections,
@@ -18,7 +19,8 @@ export async function GET() {
         WHERE datname = current_database()
           AND backend_type = 'client backend'
       ) AS open_client_connections
-  `)
+    `),
+  )
   const database = result.rows[0]
 
   return NextResponse.json({

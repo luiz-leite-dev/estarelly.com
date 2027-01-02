@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getPool } from '@/src/db/client'
+import { withPool } from '@/src/db/client'
 import Menu from '../menu'
 import ProductListing, { type CatalogCategory, type CatalogProduct } from './product-listing'
 
@@ -11,10 +11,10 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 async function getCatalog() {
-  const pool = getPool()
-  const [categoryResult, productResult] = await Promise.all([
-    pool.query<CatalogCategory>('SELECT name, slug FROM app.categories ORDER BY name ASC'),
-    pool.query<CatalogProduct>(`
+  const [categoryResult, productResult] = await withPool((pool) =>
+    Promise.all([
+      pool.query<CatalogCategory>('SELECT name, slug FROM app.categories ORDER BY name ASC'),
+      pool.query<CatalogProduct>(`
       SELECT
         p.id,
         p.name,
@@ -46,7 +46,8 @@ async function getCatalog() {
       ) image ON TRUE
       ORDER BY p.created_at DESC, p.name ASC
     `),
-  ])
+    ]),
+  )
 
   const products = productResult.rows.map((product) => ({
     ...product,
