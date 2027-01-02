@@ -8,9 +8,14 @@ vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext }))
 vi.mock('pg', () => ({
   Pool: class MockPool {
     connectionString: string
+    ended = false
 
     constructor(options: { connectionString: string }) {
       this.connectionString = options.connectionString
+    }
+
+    async end() {
+      this.ended = true
     }
   },
 }))
@@ -70,4 +75,30 @@ test('usa DATABASE_URL no Preview da Vercel e no ambiente local', async () => {
 
   expect(pool.connectionString).toBe(databaseUrl)
   expect(getCloudflareContext).not.toHaveBeenCalled()
+})
+
+test('cria e encerra um pool por requisição no Hyperdrive', async () => {
+  getCloudflareContext.mockReturnValue({
+    env: { HYPERDRIVE: { connectionString: 'postgres://hyperdrive.example/estarelly' } },
+  })
+  vi.stubEnv('APP_ENV', 'staging')
+
+  const { withPool } = await import('../src/db/client')
+  const first = await withPool(async (pool) => pool)
+  const second = await withPool(async (pool) => pool)
+
+  expect(first).not.toBe(second)
+  expect((first as unknown as { ended: boolean }).ended).toBe(true)
+  expect((second as unknown as { ended: boolean }).ended).toBe(true)
+})
+
+test('reutiliza o pool global fora da Cloudflare', async () => {
+  vi.stubEnv('DATABASE_URL', 'postgres://database.example/estarelly')
+
+  const { withPool } = await import('../src/db/client')
+  const first = await withPool(async (pool) => pool)
+  const second = await withPool(async (pool) => pool)
+
+  expect(first).toBe(second)
+  expect((first as unknown as { ended: boolean }).ended).toBe(false)
 })
