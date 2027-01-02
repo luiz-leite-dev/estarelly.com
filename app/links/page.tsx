@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, MessageCircle, ShoppingBag } from 'lucide-react'
-import { BRAND_LINKS, type BrandLinkIcon } from '@/src/links'
+import { getBrandLinks, type BrandLinkIcon } from '@/src/links'
 import styles from './links.module.css'
 
 const PAGE_TITLE = 'Links | Estarelly — The Medieval Atelier'
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
 }
 
-export const dynamic = 'force-static'
+export const dynamic = 'force-dynamic'
 
 function ChannelIcon({ icon }: { icon: BrandLinkIcon }) {
   switch (icon) {
@@ -98,7 +98,7 @@ export default function LinksPage() {
         <main className={styles.main} id="conteudo">
           <nav aria-label="Canais da Estarelly" className={styles.nav}>
             <ul className={styles.list}>
-              {BRAND_LINKS.map((item) => {
+              {getBrandLinks().map((item) => {
                 const className = `${styles.linkButton} ${item.primary ? styles.primary : styles.secondary}`
                 const content = (
                   <>
