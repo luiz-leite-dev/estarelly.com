@@ -36,7 +36,7 @@ Decisões: `docs/adr/0006-driver-postgres.md` e `docs/adr/0007-ambientes-e-hospe
   - (manual) Criar a configuração do Hyperdrive apontando para a `staging` do Neon e a aplicação/política do Cloudflare Access com os e-mails de Kayo e Clau, guardando segredos fora do repositório; o agente escreve o `env.staging`, o workflow de deploy e a documentação do passo a passo.
   - Pendente após o merge deste PR (conferir antes de marcar `[x]`): deploy automático verde na `main`, endereço `estarelly-homologacao.estarelly.workers.dev` no ar exibindo os 9 produtos da `staging` e Cloudflare Access ativo com One-time PIN somente para Kayo e Clau (ver `docs/homologacao.md`).
   - Critério: endereço fixo de homologação sempre na versão mais recente da `main`, acessível pela Clau só com o e-mail dela, e inacessível para quem não estiver na lista do Access.
-- [ ] Página `/links` com botões de Instagram, WhatsApp e loja (destino do QR Code do cartão de Ano Novo e do link da bio).
+- [x] Página `/links` com botões de Instagram, WhatsApp e loja (destino do QR Code do cartão de Ano Novo e do link da bio).
 - [ ] Página `/licenca-estarelly-runas` com o texto da licença privada da fonte Estarelly Runas, sem distribuir nem embutir a fonte no site (marca em curvas/imagem e fonte pública para o texto).
 - [ ] Página de produto com galeria, variações e disponibilidade.
   - Critério: navegação por teclado e rótulos acessíveis; Lighthouse de acessibilidade ≥ 95.
