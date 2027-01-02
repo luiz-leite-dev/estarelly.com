@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { BRAND_LINKS } from '../src/links'
+import { BRAND_LINKS, getBrandLinks } from '../src/links'
 
 test('BRAND_LINKS contém exatamente os três canais oficiais na ordem definida', () => {
   expect(BRAND_LINKS.map((link) => ({ label: link.label, href: link.href }))).toEqual([
@@ -19,4 +19,17 @@ test('links externos usam https e apenas a loja é o destaque primário', () => 
   }
 
   expect(BRAND_LINKS.filter((link) => link.primary).map((link) => link.id)).toEqual(['loja'])
+})
+
+test('STORE_URL troca o destino do botão Loja sem mexer nos demais canais', () => {
+  const links = getBrandLinks('https://estarelly.lojaintegrada.com.br')
+
+  expect(links[0]).toMatchObject({
+    id: 'loja',
+    href: 'https://estarelly.lojaintegrada.com.br',
+    external: true,
+    primary: true,
+  })
+  expect(links.slice(1)).toEqual(BRAND_LINKS.slice(1))
+  expect(getBrandLinks(undefined)[0].href).toBe('/produtos')
 })

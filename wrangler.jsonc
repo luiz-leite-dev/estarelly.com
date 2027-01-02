@@ -52,5 +52,41 @@
         "enabled": true,
       },
     },
+    "production": {
+      "name": "estarelly-producao",
+      "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS",
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "estarelly-producao",
+        },
+      ],
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "d1965b9cc4144df0abcdfc17d7dd07b2",
+        },
+      ],
+      "vars": {
+        "APP_ENV": "production",
+        "STORE_URL": "https://estarelly.lojaintegrada.com.br",
+      },
+      "routes": [
+        { "pattern": "estarelly.com/links*", "zone_name": "estarelly.com" },
+        { "pattern": "estarelly.com/_next/*", "zone_name": "estarelly.com" },
+        { "pattern": "estarelly.com/references/*", "zone_name": "estarelly.com" },
+        { "pattern": "estarelly.com/favicon.ico", "zone_name": "estarelly.com" },
+        { "pattern": "www.estarelly.com/links*", "zone_name": "estarelly.com" },
+        { "pattern": "www.estarelly.com/_next/*", "zone_name": "estarelly.com" },
+        { "pattern": "www.estarelly.com/references/*", "zone_name": "estarelly.com" },
+        { "pattern": "www.estarelly.com/favicon.ico", "zone_name": "estarelly.com" },
+      ],
+      "observability": {
+        "enabled": true,
+      },
+    },
   },
 }
